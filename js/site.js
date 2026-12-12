@@ -21,7 +21,7 @@
     source.querySelectorAll('br').forEach((br) => br.replaceWith('<br/>'));
     return { element, source: source.textContent };
   });
-  let themeMode = 'system';
+  let themeMode = 'dark';
   let mermaidLoader;
   let diagramQueue = Promise.resolve();
   let diagramRevision = 0;

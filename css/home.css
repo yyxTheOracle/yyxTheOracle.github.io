@@ -2,7 +2,7 @@
 :root[data-theme="light"] {
   --bg:#f4f9fa; --accent:#096d74; --accent-soft:#dfefef; --line:#d4e6e9; --soft:#e7f2f4;
 }
-:root[data-theme="dark"] {
+:root:not([data-theme="light"]) {
   --bg:#091c25; --surface:#0e2834; --accent:#96e2da; --accent-soft:#113d46; --line:#21414c; --soft:#132f3c;
 }
 .home-shell { --serif:'Victor Serif','Songti SC',Georgia,serif; max-width:none; padding:0; }

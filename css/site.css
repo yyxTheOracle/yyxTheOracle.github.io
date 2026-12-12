@@ -6,7 +6,8 @@
   --muted:#657788; --accent:#236b9e; --accent-soft:#e4eff8;
   --line:#dce5ec; --code:#f0f4f8; --shadow:0 24px 90px #17365420;
 }
-:root[data-theme="dark"] {
+/* 无脚本时也用深色，保留图表源码依赖的 data-theme 缺省状态。 */
+:root:not([data-theme="light"]) {
   color-scheme:dark;
   --bg:#111a23; --surface:#17232f; --soft:#1b2b39; --text:#e0e9f0;
   --muted:#9aafbf; --accent:#84c3ef; --accent-soft:#213d52;
@@ -240,9 +241,9 @@ a.featured-post:is(:hover,:focus-visible) h3,.featured-main-copy:is(:hover,:focu
 .highlight .string,.highlight .doctag,.highlight .regexp { color:#287a65; }
 .highlight .number,.highlight .attr,.highlight .built_in { color:#aa5b22; }
 .highlight .title,.highlight .function { color:var(--accent); }
-:root[data-theme="dark"] .highlight .keyword,:root[data-theme="dark"] .highlight .literal { color:#c9a4ed; }
-:root[data-theme="dark"] .highlight .string,:root[data-theme="dark"] .highlight .doctag { color:#9acbb8; }
-:root[data-theme="dark"] .highlight .number,:root[data-theme="dark"] .highlight .attr,:root[data-theme="dark"] .highlight .built_in { color:#e7b984; }
+:root:not([data-theme="light"]) .highlight :is(.keyword,.literal) { color:#c9a4ed; }
+:root:not([data-theme="light"]) .highlight :is(.string,.doctag) { color:#9acbb8; }
+:root:not([data-theme="light"]) .highlight :is(.number,.attr,.built_in) { color:#e7b984; }
 /* 标题固定，只有目录列表能独立滚动。底部为回顶按钮留白。 */
 html:has(.desktop-toc) { scrollbar-gutter:stable; }
 .desktop-toc { position:sticky; top:calc(var(--header-height) + 32px); min-width:0; }
