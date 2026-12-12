@@ -4,7 +4,6 @@
 .browse-heading h1 { margin:0; font:700 40px/1.3 'Victor Serif','Songti SC',serif; letter-spacing:-.025em; }
 .browse-heading p { margin:16px 0 0; color:color-mix(in srgb,var(--muted) 80%,var(--text)); font-size:14px; }
 .browse-list { position:relative; isolation:isolate; }
-.browse-marker { position:absolute; z-index:0; top:0; left:0; width:100%; height:var(--marker-height,0px); transform:translateY(var(--marker-y,0px)); border-radius:12px; background:var(--soft); pointer-events:none; opacity:var(--marker-opacity,0); transition:transform 280ms cubic-bezier(.16,1,.3,1),opacity 140ms ease; }
 .browse-row { display:grid; position:relative; z-index:1; grid-template-columns:minmax(0,1fr) 22px; align-items:center; gap:20px; padding:20px 24px; border-radius:12px; }
 .browse-copy { min-width:0; }
 .browse-row h3 { margin:0; font:700 21px/1.55 'Victor Serif','Songti SC',serif; letter-spacing:0; overflow-wrap:break-word; transition:color 140ms ease,transform 220ms cubic-bezier(.16,1,.3,1); }

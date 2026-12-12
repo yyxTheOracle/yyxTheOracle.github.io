@@ -155,7 +155,28 @@
     document.addEventListener('visibilitychange', scheduleFlip);
     reducedMotion.addEventListener('change', scheduleFlip);
   }
-  initHeroWordFlip();
+  // 等首页完全露出后再开始标题的首次停留，脚本加载较晚时直接进入阅读状态。
+  function initHomeCover() {
+    const cover = document.querySelector('#home-cover:not([hidden])');
+    if (!cover) return initHeroWordFlip();
+    const arrival = document.querySelector('.home-shell').getAnimations?.().find(item => item.animationName === 'home-arrive');
+    const listeners = new AbortController();
+    const { signal } = listeners;
+
+    // 移除封面会同时解除首页入场样式。点击、滚动和键盘操作都可提前结束。
+    function finishCover() {
+      listeners.abort();
+      cover.remove();
+      initHeroWordFlip();
+    }
+    if (!arrival) return finishCover();
+    arrival.addEventListener('finish', finishCover, { signal });
+    arrival.addEventListener('cancel', finishCover, { signal });
+    for (const event of ['pointerdown', 'wheel', 'keydown', 'pagehide']) {
+      window.addEventListener(event, finishCover, { signal, passive: true });
+    }
+  }
+  initHomeCover();
 
   const dialog = document.querySelector('#search-dialog');
   const searchInput = document.querySelector('#site-search');

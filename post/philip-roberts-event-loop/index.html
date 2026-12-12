@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      @view-transition { navigation:auto; }
+      ::view-transition-group(root) { animation-duration:.16s; }
+    }
+  </style>
+  
   <title>究竟什么是 Event Loop丨总结 Philip Roberts 在 JSConf 的演讲 | Victor 的自留地</title>
   
   <meta name="description" content="26 分钟的视频深入浅出地讲解了什么是 Event Loop 以及它与浏览器渲染的关系。">
@@ -16,7 +23,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://www.victoryeah.com/img/avatar.jpg">
 <meta property="article:published_time" content="2024-03-07T15:04:15.000Z">
-<meta property="article:modified_time" content="2026-11-11T11:48:39.116Z">
+<meta property="article:modified_time" content="2026-11-15T15:24:19.091Z">
 <meta property="article:author" content="Victor Ye">
 <meta property="article:tag" content="前端开发">
 <meta property="article:tag" content="JavaScript">

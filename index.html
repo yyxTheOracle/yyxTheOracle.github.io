@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      @view-transition { navigation:auto; }
+      ::view-transition-group(root) { animation-duration:.16s; }
+    }
+  </style>
+  
   <title>Victor 的自留地</title>
   
   <meta name="description" content="前端开发、AI Coding 与生活记录。Victor 的个人博客。">
@@ -90,6 +97,22 @@
   </header>
   
   <main id="main">
+<div id="home-cover" aria-hidden="true" hidden>
+  <div class="cover-signature">
+    <div><strong>Victor Ye<span>.</span></strong></div>
+    <i></i>
+    <div><span>写代码，也记录生活。</span></div>
+  </div>
+</div>
+<script>
+  // 首次绘制前决定是否揭幕。站内返回和锚点跳转保留读者原来的位置。
+  (() => {
+    const type = performance.getEntriesByType('navigation')[0]?.type;
+    if (location.hash || type === 'back_forward' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (type !== 'reload' && document.referrer.startsWith(location.origin + '/')) return;
+    document.getElementById('home-cover').hidden = false;
+  })();
+</script>
 <div class="home-shell">
   <section class="home-intro" aria-labelledby="home-title">
     <div class="home-intro-copy"><p class="intro-greeting">你好，我是 Victor Ye</p><h1 id="home-title">
