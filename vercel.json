@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "headers": [
     {
-      "source": "/fonts/(noto-serif-sc-v36-700-[0-9]{3}\\.woff2)",
+      "source": "/fonts/(noto-serif-sc-v36-700-[0-9]{3}\\.woff2|victor-serif-home-v[0-9]+\\.woff2)",
       "headers": [
         {
           "key": "Cache-Control",

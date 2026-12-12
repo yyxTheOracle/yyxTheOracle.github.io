@@ -2,9 +2,22 @@
   'use strict';
 
   const video = document.querySelector('#project-demo');
-  if (!video || !('IntersectionObserver' in window)) return;
+  if (!video) return;
+  if (!('IntersectionObserver' in window)) {
+    video.poster = video.dataset.poster;
+    return;
+  }
+
+  // 只提前一小段准备封面，视频文件仍等到实际播放时才请求。
+  const posterObserver = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    video.poster = video.dataset.poster;
+    posterObserver.disconnect();
+  }, { rootMargin: '200px 0px' });
+  posterObserver.observe(video);
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let arrival = document.querySelector('.home-shell')?.getAnimations?.().find(item => item.animationName === 'home-arrive');
   let visible = false;
   let blocked = false;
   let pendingPlay = false;
@@ -44,9 +57,16 @@
   function syncPlayback() {
     video.controls = reducedMotion.matches || blocked;
     if (!visible || document.hidden) pause();
-    else if (!reducedMotion.matches && !blocked) play();
+    else if (!arrival && !reducedMotion.matches && !blocked) play();
   }
 
+  // 仅自动播放等待揭幕。用户跳过动画时立即按最新可见性决定是否播放。
+  function finishArrival() {
+    arrival = null;
+    syncPlayback();
+  }
+  arrival?.addEventListener('finish', finishArrival);
+  arrival?.addEventListener('cancel', finishArrival);
   video.addEventListener('play', () => {
     if (!visible || document.hidden) pause();
   });

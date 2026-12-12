@@ -1,3 +1,12 @@
+/* 首页标题复用同一份精简宋体，其他页面仍按字形范围加载完整分片。 */
+@font-face {
+  font-family:'Victor Serif';
+  font-style:normal;
+  font-weight:700;
+  font-display:swap;
+  src:url(/fonts/victor-serif-home-v1.woff2) format('woff2');
+}
+
 /* 首页沿用全站的主题变量，让开屏、页眉和时间轴使用同一组海蓝色。 */
 :root[data-theme="light"] {
   --bg:#f4f9fa; --accent:#096d74; --accent-soft:#dfefef; --line:#d4e6e9; --soft:#e7f2f4;
