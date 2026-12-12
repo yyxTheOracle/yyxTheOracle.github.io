@@ -335,6 +335,7 @@
         : Number(bottom <= viewport);
       backTop.style.setProperty('--reading-progress', `${progress * 100}%`);
       backTop.setAttribute('aria-label', `回到顶部（已阅读 ${Math.round(progress * 100)}%）`);
+      backTop.classList.toggle('is-visible', window.scrollY > 130);
     }
 
     // 回到整页顶部；减少动态效果时直接定位，不沿用全局平滑滚动。
@@ -350,16 +351,30 @@
   const tocLinks = [...document.querySelectorAll('.toc-link')];
   const headings = article ? [...article.querySelectorAll('h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]')] : [];
   const tocDialog = document.querySelector('#mobile-toc-dialog');
+  const tocNav = document.querySelector('.desktop-toc nav');
   let currentHeadingId;
+  let pinnedHeadingId;
 
-  // 只滚动目录自己的容器，避免 scrollIntoView 连带移动正在阅读的正文。
+  // 目录链接与地址栏使用相同的解码规则，兼容中文标题。
+  function headingId(hash) {
+    try { return decodeURIComponent(hash.slice(1)); } catch { return hash.slice(1); }
+  }
+
+  // 按实际行高对齐细线。只滚动目录，避免 scrollIntoView 连带移动正文。
   function revealTocLink(link, container) {
-    if (!container) return;
+    if (!link || !container) return;
     const bounds = container.getBoundingClientRect();
     if (!bounds.height) return;
     const item = link.getBoundingClientRect();
-    if (item.top < bounds.top) container.scrollTop += item.top - bounds.top - 8;
-    else if (item.bottom > bounds.bottom) container.scrollTop += item.bottom - bounds.bottom + 8;
+    const list = link.closest('.toc');
+    if (list) {
+      const inset = container === tocNav ? 6 : 11;
+      list.style.setProperty('--marker-top', `${item.top - list.getBoundingClientRect().top + inset}px`);
+      list.style.setProperty('--marker-height', `${item.height - 2 * inset}px`);
+    }
+    const pad = list ? Math.min(44, bounds.height * .17) : 8;
+    if (item.top < bounds.top + pad) container.scrollTop += item.top - bounds.top - pad;
+    else if (item.bottom > bounds.bottom - pad) container.scrollTop += item.bottom - bounds.bottom + pad;
   }
 
   // 桌面和手机目录共用当前章节，只在章节变化时更新高亮和目录位置。
@@ -367,27 +382,53 @@
     if (currentHeadingId === id) return;
     currentHeadingId = id;
     tocLinks.forEach((link) => {
-      let target;
-      try { target = decodeURIComponent(link.hash.slice(1)); } catch { target = link.hash.slice(1); }
-      if (target === id) {
-        link.setAttribute('aria-current', 'location');
-        revealTocLink(link, link.closest('.desktop-toc'));
-      } else link.removeAttribute('aria-current');
+      if (headingId(link.hash) === id) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
     });
+    const current = document.querySelector('.desktop-toc .toc-link[aria-current]');
+    if (current) revealTocLink(current, tocNav || current.closest('.desktop-toc'));
+  }
+
+  if (tocNav) {
+    // 只在上下还有目录项时淡出边缘，标题始终留在滚动区外。
+    function updateTocEdges() {
+      tocNav.classList.toggle('above', tocNav.scrollTop > 1);
+      tocNav.classList.toggle('below', tocNav.scrollTop + tocNav.clientHeight < tocNav.scrollHeight - 1);
+    }
+    tocNav.addEventListener('scroll', updateTocEdges, { passive: true });
+    if ('ResizeObserver' in window) {
+      // 窗口缩放或字体加载引起换行时，重新测量标记位置。
+      const observer = new ResizeObserver(() => {
+        updateTocEdges();
+        revealTocLink(tocNav.querySelector('[aria-current]'), tocNav);
+      });
+      observer.observe(tocNav);
+      observer.observe(tocNav.querySelector('.toc'));
+    }
   }
 
   if (headings.length && tocLinks.length) {
+    // 图表预留空间的样式可能排在首个标题之前，不算开场段落。
+    const opensWithHeading = article.querySelector(':scope > :not(style, script)') === headings[0];
     // 每帧最多计算一次；平滑滚动结束时即使没有新的交叉事件，也能准确选中章节。
     function updateCurrentHeading() {
-      // 首个标题到达判定线前仍在阅读开场，不选中任何章节。
+      if (pinnedHeadingId) return;
+      // 短文最后一节可能永远到不了顶部判定线。
+      if (window.scrollY > 0 && article.getBoundingClientRect().bottom <= window.innerHeight + 1) {
+        return setCurrentHeading(headings[headings.length - 1].id);
+      }
+      const edge = header ? header.getBoundingClientRect().height + 72 : 120;
       let current;
       for (const heading of headings) {
-        if (heading.getBoundingClientRect().top <= (header ? header.getBoundingClientRect().height + 72 : 120)) current = heading;
+        if (heading.getBoundingClientRect().top <= edge) current = heading;
         else break;
       }
+      // 直接以标题开篇时即可标记首节，另有开场段落时留空。
+      if (!current && opensWithHeading && headings[0].getBoundingClientRect().top < window.innerHeight) current = headings[0];
       setCurrentHeading(current?.id);
     }
     let scheduled = false;
+    // 合并同一帧内的滚动、尺寸变更和用户输入。
     function scheduleCurrentHeading() {
       if (scheduled) return;
       scheduled = true;
@@ -396,13 +437,41 @@
         updateCurrentHeading();
       });
     }
+    // 锚点跳转直接选中目标，防止长距离滚动途中逐节闪动。
+    function followHash() {
+      const id = headingId(location.hash);
+      pinnedHeadingId = headings.find(heading => heading.id === id)?.id;
+      if (pinnedHeadingId) setCurrentHeading(pinnedHeadingId);
+      else updateCurrentHeading();
+    }
+    // 手动滚动正文后恢复跟随，单独翻阅目录时保留原来的阅读位置。
+    function releaseHeading(event) {
+      if (!pinnedHeadingId || event.target.closest?.('.desktop-toc, dialog, .mobile-toc-trigger')) return;
+      if (event.type === 'keydown' && ![' ', 'PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+      pinnedHeadingId = undefined;
+      scheduleCurrentHeading();
+    }
+    for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+      window.addEventListener(type, releaseHeading, { passive: true });
+    }
+    backTop?.addEventListener('click', releaseHeading);
     window.addEventListener('scroll', scheduleCurrentHeading, { passive: true });
-    window.addEventListener('resize', scheduleCurrentHeading);
-    window.addEventListener('hashchange', scheduleCurrentHeading);
+    // 宽度变化会让正文重新换行。切回双栏时收起手机目录，避免重复显示。
+    let lastWidth = window.innerWidth;
+    window.addEventListener('resize', () => {
+      if (lastWidth !== window.innerWidth) pinnedHeadingId = undefined;
+      lastWidth = window.innerWidth;
+      if (tocDialog?.open && tocNav?.offsetWidth) tocDialog.close();
+      scheduleCurrentHeading();
+    });
+    window.addEventListener('hashchange', followHash);
     if ('ResizeObserver' in window) new ResizeObserver(scheduleCurrentHeading).observe(article);
-    updateCurrentHeading();
+    followHash();
   }
-  tocLinks.forEach((link) => link.addEventListener('click', () => {
+  tocLinks.forEach((link) => link.addEventListener('click', (event) => {
+    if (event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    pinnedHeadingId = headingId(link.hash);
+    setCurrentHeading(pinnedHeadingId);
     const mobileToc = link.closest('details.mobile-toc');
     if (mobileToc) mobileToc.open = false;
     if (tocDialog?.open && tocDialog.contains(link)) tocDialog.close();
@@ -416,10 +485,12 @@
     let openedFrom;
     // 复用页首目录节点；无 dialog 支持或 JS 未加载时仍可展开原生 details。
     tocDialog.append(nav);
+    document.querySelector('.site-nav')?.append(tocTrigger);
     root.classList.add('mobile-toc-ready');
     summary.setAttribute('aria-haspopup', 'dialog');
     summary.setAttribute('aria-controls', tocDialog.id);
 
+    // 在弹层可见后再定位当前项，确保长目录打开就能看到正在读的章节。
     function openToc(event) {
       event.preventDefault();
       openedFrom = event.currentTarget;

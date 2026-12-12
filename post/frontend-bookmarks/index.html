@@ -183,7 +183,12 @@
 
 
   </article>
-  <aside class="desktop-toc desktop-toc-short"><nav aria-label="文章目录"><h2>本文目录</h2><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#JavaScript"><span class="toc-text">JavaScript</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#React"><span class="toc-text">React</span></a></li></ol></nav></aside>
+  
+  <aside class="desktop-toc desktop-toc-short">
+    <h2>本文目录</h2>
+    <nav aria-label="文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#JavaScript"><span class="toc-text">JavaScript</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#React"><span class="toc-text">React</span></a></li></ol></nav>
+  </aside>
+  
 </div>
 
 <div class="reading-layout back-top-layout">
@@ -193,7 +198,9 @@
 </button>
 </div>
 
-<button type="button" class="mobile-toc-trigger" aria-haspopup="dialog" aria-controls="mobile-toc-dialog">目录</button>
+<button type="button" class="mobile-toc-trigger" aria-haspopup="dialog" aria-controls="mobile-toc-dialog">
+  <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" aria-hidden="true"><path d="M7 5h10M7 10h8M7 15h10M3 5h.3M3 10h.3M3 15h.3"/></svg>目录
+</button>
 <dialog id="mobile-toc-dialog" aria-labelledby="mobile-toc-title">
   <div class="mobile-toc-heading"><h2 id="mobile-toc-title">本文目录</h2><button type="button" class="plain-button" data-close-toc aria-label="关闭目录">关闭</button></div>
 </dialog>
