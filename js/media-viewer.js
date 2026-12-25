@@ -240,6 +240,11 @@
     filmstrip.replaceChildren(...thumbButtons);
   }
 
+  /** 等弹窗可见后再定位当前缩略图；首尾两张由浏览器限制在可滚动范围内。 */
+  function centerThumbnail(behavior) {
+    thumbButtons[index]?.scrollIntoView?.({ behavior, block: 'nearest', inline: 'center' });
+  }
+
   function canvasMetrics() {
     const cs = getComputedStyle(canvas);
     const padX = (parseFloat(cs.paddingLeft) || 16) + (parseFloat(cs.paddingRight) || 16);
@@ -422,14 +427,18 @@
       : '';
     previous.hidden = !hasGallery;
     next.hidden = !hasGallery;
+    // 禁用按钮时浏览器可能立即移走焦点。仅当当前按钮到达边界时交还看图区，保留方向键操作。
+    const focused = document.activeElement;
     previous.disabled = index <= 0;
     next.disabled = index < 0 || index === images.length - 1;
+    if ((focused === previous || focused === next) && focused.disabled) {
+      viewport.focus({ preventScroll: true });
+    }
     filmstrip.hidden = !hasGallery;
     thumbButtons.forEach((btn, pos) => {
-      const active = pos === index;
-      btn.setAttribute('aria-current', String(active));
-      if (active) btn.scrollIntoView?.({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'nearest', inline: 'center' });
+      btn.setAttribute('aria-current', String(pos === index));
     });
+    if (dialog.open) centerThumbnail(reducedMotion.matches ? 'instant' : 'smooth');
 
     const isTall = isTallImage(width, height);
     mode = isTall ? 'width' : 'fit';
@@ -469,6 +478,7 @@
     dialog.showModal();
     viewport.focus({ preventScroll: true });
     resizePicture(1, mode === 'width');
+    centerThumbnail('instant');
   }
 
   /** 整篇按正文顺序浏览，首尾停止；图表没有普通图片索引。 */
@@ -542,6 +552,7 @@
   });
 
   dialog.addEventListener('close', () => {
+    if (dialog.open) return; // 旧的关闭事件到达前已重新打开，保留新的预览。
     document.documentElement.classList.remove('media-viewer-open');
     zoomControls.hidden = true;
     clearToast();
@@ -552,7 +563,8 @@
     moved = false;
     if (objectURL) URL.revokeObjectURL(objectURL);
     objectURL = null;
-    origin?.focus({ preventScroll: true });
+    // 从大图切到搜索时，延迟触发的 close 不应抢回新弹窗的焦点。
+    if (!document.querySelector('dialog[open]')) origin?.focus({ preventScroll: true });
   });
 
   window.addEventListener('resize', () => { if (dialog.open) resizePicture(scale); });

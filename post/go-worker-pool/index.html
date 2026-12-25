@@ -5,13 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
   
-  <style>
-    @media (prefers-reduced-motion:no-preference) {
-      @view-transition { navigation:auto; }
-      ::view-transition-group(root) { animation-duration:.16s; }
-    }
-  </style>
-  
   <title>对接小红书海量数据丨Go 并发利器 Worker Pool 实践 | Victor 的自留地</title>
   
   <meta name="description" content="背景 最近有个业务需求，需要去小红书开放平台对接一些报表数据接口，通过定时任务，在每天特定的时间点拉取效果数据并落库。">
@@ -37,6 +30,11 @@
   
   
   <script>
+    // 仅站内普通跳转播放入场动画，保留首次揭幕、锚点定位和历史滚动恢复。
+    if (!location.hash && document.referrer.startsWith(location.origin + '/') &&
+        performance.getEntriesByType?.('navigation')[0]?.type === 'navigate') {
+      document.documentElement.classList.add('page-arrival');
+    }
     // 首次访问默认深色，只有主动选择跟随系统时才读取系统配色。
     try {
       const preference = localStorage.getItem('victor-theme');
@@ -53,6 +51,7 @@
     <link rel="stylesheet" href="/css/article-media.css">
     <link rel="stylesheet" href="/css/media-viewer-controls.css">
     <script defer src="/js/media-viewer.js"></script>
+  
   
   
   
@@ -89,6 +88,7 @@
           <span class="sr-only">跟随系统</span>
         </label>
       </fieldset>
+      
     </div>
   </header>
   
@@ -99,8 +99,9 @@
       <a class="back-link" href="/">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>返回首页
       </a>
-      <div class="article-tags"><a href="/tags/%E5%90%8E%E7%AB%AF%E5%BC%80%E5%8F%91/">后端开发</a><a href="/tags/Go/">Go</a></div><h1>对接小红书海量数据丨Go 并发利器 Worker Pool 实践</h1><div class="post-meta"><span>Victor Ye</span><time datetime="2026-01-11">2026.01.11</time><span>约 2.3k 字</span><span>预计阅读 8 分钟</span><span>阅读量 <span class="waline-pageview-count" data-path="/post/12e2a8de.html" aria-live="polite"><span class="pageview-loading" role="status" aria-label="阅读量加载中"></span></span></span></div></header>
+      <div class="article-tags"><a href="/tags/%E5%90%8E%E7%AB%AF%E5%BC%80%E5%8F%91/">后端开发</a><a href="/tags/Go/">Go</a></div><h1>对接小红书海量数据丨Go 并发利器 Worker Pool 实践</h1><div class="post-meta"><span>Victor Ye</span><time datetime="2026-01-11">2026.01.11</time><span>约 2.3k 字</span><span>预计阅读 8 分钟</span><!-- production-only:pageview --><span>阅读量 <span class="waline-pageview-count" data-path="/post/12e2a8de.html" aria-live="polite"><span class="pageview-loading" role="status" aria-label="阅读量加载中"></span></span></span><!-- /production-only:pageview --></div></header>
     
+    <!-- production-only:pageview-timeout -->
     <script>
       // 在 CDN 资源加载前开始计时；成功读数会替换 spinner，超时不覆盖已显示的数字。
       setTimeout(() => {
@@ -108,6 +109,7 @@
         if (count && count.querySelector('.pageview-loading')) count.textContent = '—';
       }, 15000);
     </script>
+    <!-- /production-only:pageview-timeout -->
     
     <details class="mobile-toc"><summary>本文目录</summary><nav aria-label="手机文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%83%8C%E6%99%AF"><span class="toc-text">背景</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#Worker-Pool-%E7%9A%84%E6%A0%B8%E5%BF%83%E6%80%9D%E6%83%B3"><span class="toc-text">Worker Pool 的核心思想</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81-Worker-Pool%EF%BC%9F"><span class="toc-text">为什么需要 Worker Pool？</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E7%BB%93%E6%9E%84"><span class="toc-text">核心结构</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#Talk-is-cheap-show-me-the-code" title="Talk is cheap, show me the code!" aria-label="Talk is cheap, show me the code!"><span class="toc-text">Go 代码实现</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#FAQ"><span class="toc-text">FAQ</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E4%B8%BA%E4%BB%80%E4%B9%88-jobs-%E5%92%8C-results-%E9%83%BD%E8%A6%81%E5%88%9D%E5%A7%8B%E5%8C%96%E6%88%90%E6%9C%89%E7%BC%93%E5%86%B2%E5%8C%BA%E7%9A%84%E9%80%9A%E9%81%93-Buffered-Channel-%EF%BC%9F" title="1. 为什么 jobs 和 results 都要初始化成有缓冲区的通道 (Buffered Channel)？" aria-label="1. 为什么 jobs 和 results 都要初始化成有缓冲区的通道 (Buffered Channel)？"><span class="toc-text">为什么用缓冲通道？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E5%9C%A8%E5%8F%91%E9%80%81%E4%BB%BB%E5%8A%A1%E7%BB%93%E6%9D%9F%E5%90%8E%E5%B0%B1%E7%AB%8B%E5%88%BB-close-jobs-%EF%BC%8C%E9%82%A3%E5%A6%82%E6%9E%9C-jobs-%E5%86%85%E7%9A%84%E6%95%B0%E6%8D%AE%E8%BF%98%E6%B2%A1%E6%9C%89%E8%A2%AB%E5%A4%84%E7%90%86%EF%BC%8C%E4%B8%8D%E4%BC%9A%E5%87%BA%E9%97%AE%E9%A2%98%E5%90%97%EF%BC%9F" title="2. 在发送任务结束后就立刻 close(jobs)，那如果 jobs 内的数据还没有被处理，不会出问题吗？" aria-label="2. 在发送任务结束后就立刻 close(jobs)，那如果 jobs 内的数据还没有被处理，不会出问题吗？"><span class="toc-text">提前关闭 jobs 会丢任务吗？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E4%B8%BA%E4%BB%80%E4%B9%88-wg-Wait-%E5%92%8C-close-results-%E8%A6%81%E5%8D%95%E7%8B%AC%E6%94%BE%E5%9C%A8%E4%B8%80%E4%B8%AA-Goroutine-%E9%87%8C%EF%BC%9F" title="3. 为什么 wg.Wait() 和 close(results) 要单独放在一个 Goroutine 里？" aria-label="3. 为什么 wg.Wait() 和 close(results) 要单独放在一个 Goroutine 里？"><span class="toc-text">为什么单独等待并关闭 results？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E5%A4%9A%E4%B8%AA-worker-%E5%B9%B6%E5%8F%91%E4%BB%8E-jobs-%E9%87%8C%E5%8F%96%E6%95%B0%E6%8D%AE%EF%BC%8C%E4%B8%8D%E4%BC%9A%E5%87%BA%E7%8E%B0%E5%8F%96%E5%88%B0%E5%90%8C%E4%B8%80%E4%B8%AA%E4%BB%BB%E5%8A%A1%E7%9A%84%E6%83%85%E5%86%B5%E5%90%97%EF%BC%9F" title="4. 多个 worker 并发从 jobs 里取数据，不会出现取到同一个任务的情况吗？" aria-label="4. 多个 worker 并发从 jobs 里取数据，不会出现取到同一个任务的情况吗？"><span class="toc-text">Worker 会重复取任务吗？</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#TODO"><span class="toc-text">TODO</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%A6%82%E6%9E%9C%E5%85%B6%E4%B8%AD%E4%B8%80%E4%B8%AA%E4%BB%BB%E5%8A%A1%E5%AF%BC%E8%87%B4-Worker-Panic%EF%BC%88%E5%B4%A9%E6%BA%83%EF%BC%89%E4%BA%86%E6%80%8E%E4%B9%88%E5%8A%9E%EF%BC%9F" title="1. 如果其中一个任务导致 Worker Panic（崩溃）了怎么办？" aria-label="1. 如果其中一个任务导致 Worker Panic（崩溃）了怎么办？"><span class="toc-text">如何处理 Worker Panic？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E5%A6%82%E4%BD%95%E4%BC%98%E9%9B%85%E5%9C%B0%E2%80%9C%E6%8F%90%E5%89%8D%E5%85%B3%E9%97%AD%E2%80%9D-Worker-Pool%EF%BC%9F" title="2. 如何优雅地“提前关闭” Worker Pool？" aria-label="2. 如何优雅地“提前关闭” Worker Pool？"><span class="toc-text">如何提前关闭 Worker Pool？</span></a></li></ol></li></ol></nav></details>
     <div id="article-content" class="article-prose"><h1 id="背景"><a href="#背景" class="headerlink" title="背景"></a>背景</h1><p>　　最近有个业务需求，需要去<a target="_blank" rel="noopener" href="https://ad-market.xiaohongshu.com/docs-center?bizType=943&articleId=2734">小红书开放平台</a>对接一些报表数据接口，通过定时任务，在每天特定的时间点拉取效果数据并落库。<span id="more"></span></p>
@@ -218,6 +220,7 @@
       </a>
       
     </nav>
+    <!-- production-only:comments -->
     
 <link href="https://unpkg.com/@waline/client@v3/dist/waline.css" rel="stylesheet">
 <section class="article-comments" aria-labelledby="article-comments-title">
@@ -288,6 +291,7 @@
 </script>
 
 
+    <!-- /production-only:comments -->
   </article>
   
   <aside class="desktop-toc">
@@ -342,9 +346,47 @@
 
 
 </main>
-  <footer class="site-footer">
-    <div><a class="footer-name" href="/">Victor 的自留地.</a><p>Code Clarity &gt; Code Brevity</p></div>
-    <div class="footer-links"><a href="https://github.com/yyxTheOracle" rel="noopener noreferrer" target="_blank">GitHub ↗</a><a href="https://www.xiaohongshu.com/user/profile/5bffbf6a51783a6fd2c762bb" rel="noopener noreferrer" target="_blank">小红书 ↗</a><a href="https://www.instagram.com/victorye0106/" rel="noopener noreferrer" target="_blank">Instagram ↗</a><a href="/atom.xml">RSS 订阅 ↗</a><a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license noopener">CC BY-NC-SA 4.0</a><span>© 2026 Victor Ye · Hexo / Vercel</span></div>
+  <footer class="site-footer" id="footer">
+    <svg class="footer-waves" viewBox="0 0 1440 108" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="currentColor" opacity=".055" d="M0 63C340 124 626 43 970 76S1314 86 1440 56V108H0Z"/>
+      <path fill="currentColor" opacity=".065" d="M0 91C285 115 662 65 949 82S1320 100 1440 69V108H0Z"/>
+      <path fill="none" stroke="currentColor" opacity=".12" d="M0 91C285 115 662 65 949 82S1320 100 1440 69"/>
+    </svg>
+    <div class="footer-inner">
+      <div>
+        <a class="footer-name" href="/">Victor 的自留地<span class="brand-dot">.</span></a>
+        <p>Code Clarity &gt; Code Brevity</p>
+      </div>
+      <div class="footer-credits">
+        <span>© 2026 Victor Ye</span>
+        <a class="footer-icp" href="https://beian.miit.gov.cn/" rel="noopener noreferrer" target="_blank">沪ICP备2026072427号-1</a>
+        <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license noopener">CC BY-NC-SA 4.0</a>
+      </div>
+      <div class="footer-links">
+        <nav aria-label="社交与订阅">
+          
+<a class="footer-social" href="https://github.com/yyxTheOracle" target="_blank" rel="noopener noreferrer" aria-label="访问 Victor 的 GitHub 主页（在新标签页打开）" title="GitHub">
+  <svg class="social-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+  
+</a>
+<a class="footer-social" href="https://www.xiaohongshu.com/user/profile/5bffbf6a51783a6fd2c762bb" target="_blank" rel="noopener noreferrer" aria-label="访问 Victor 的小红书主页（在新标签页打开）" title="小红书">
+  <svg class="social-icon social-icon-xhs" width="16" height="16" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true" focusable="false"><rect width="37" height="37" x="5.5" y="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round" rx="4" ry="4"/><path fill="none" stroke-linecap="round" stroke-linejoin="round" d="M32.254 19.374v9.252m-5.781-7.776v7.776M24.95 20.85h3.047m-4.038 7.776h4.803m1.599-7.776h4.13c.49 0 .885.396.885.885v2.696"/><path fill="none" stroke-linecap="round" stroke-linejoin="round" d="M29.815 24.43h7.194a.99.99 0 0 1 .99.991v2.214a.99.99 0 0 1-.99.99h-1.83m1.859-7.308l.962-.89m-16.316 8.199h-2.118m-2.378-6.655l.697 5.07m-7.202-5.07L10 27.3m3.922-7.926v7.892c0 .75-.609 1.36-1.36 1.36H12.2m9.484-9.252l-1.367 3.253h1.866l-1.367 3.252h1.865"/></svg>
+  
+</a>
+<a class="footer-social" href="https://www.instagram.com/victorye0106/" target="_blank" rel="noopener noreferrer" aria-label="访问 Victor 的 Instagram 主页（在新标签页打开）" title="Instagram">
+  <svg class="social-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+  
+</a>
+
+          <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="5" cy="19" r="1.5" fill="currentColor" stroke="none"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/>
+            </svg>
+          </a>
+        </nav>
+        <span>Hexo / Vercel</span>
+      </div>
+    </div>
   </footer>
   <dialog id="search-dialog" aria-labelledby="search-title">
     <div class="search-heading"><h2 id="search-title">在文章里找一找</h2><button type="button" class="plain-button" data-close-search aria-label="关闭搜索">关闭 <kbd>Esc</kbd></button></div>
@@ -353,11 +395,13 @@
     <div id="search-results" role="region" aria-label="搜索结果" aria-live="polite"><p class="search-hint">搜索标题和正文，直接跳到相关章节。</p></div>
   </dialog>
   
+  <!-- production-only:analytics -->
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
   <script defer src="/_vercel/speed-insights/script.js"></script>
+  <!-- /production-only:analytics -->
 </body>
 </html>

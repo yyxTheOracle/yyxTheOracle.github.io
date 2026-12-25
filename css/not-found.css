@@ -1,0 +1,27 @@
+/* 错误页与站内共用导航和页脚，内容很短时也让页脚贴近屏幕底部。 */
+body { min-height:100vh; min-height:100svh; display:flex; flex-direction:column; }
+#main { flex:1; display:grid; place-items:center; }
+.site-footer { margin-top:0; }
+.not-found { text-align:center; padding:clamp(32px,6vh,80px) 16px; }
+.not-found p { margin:0; }
+.not-found h1 { margin:20px 0 8px; font-size:clamp(26px,4vw,36px); line-height:1.4; }
+.not-found h1+p { color:var(--muted); }
+.not-found-code { font:800 clamp(112px,22vw,196px)/1 system-ui,sans-serif; letter-spacing:-.055em; color:var(--accent); }
+/* 复用首页的海景，保留高对比模式和图片加载失败时的纯色数字。 */
+@supports (background-clip:text) {
+  @media (forced-colors:none) {
+    .not-found-code {
+      background:linear-gradient(0deg,#9ee8f37a,transparent),url(/img/underwater-1080.webp) center / cover var(--accent);
+      background-clip:text; color:transparent;
+    }
+    :root[data-theme="light"] .not-found-code { background-blend-mode:multiply; }
+  }
+}
+.not-found-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:12px; margin-top:30px; }
+.not-found-actions > * { padding:10px 18px; min-height:44px; border-radius:8px; font-size:15px; }
+.not-found-actions > :not(.primary-link) { border:1px solid var(--line); background:var(--surface); }
+.not-found-actions > :not(.primary-link):is(:hover,:focus-visible) { color:var(--accent); border-color:var(--accent); }
+@media (max-width:420px) {
+  .not-found-actions { gap:8px; }
+  .not-found-actions > * { padding:9px 11px; font-size:14px; }
+}

@@ -15,17 +15,42 @@
 .browse-row:focus-visible { outline-offset:-3px; }
 /* 原生年份锚点在没有脚本时也能跳转；手机改成横向换行目录。 */
 .archive-layout { display:grid; grid-template-columns:108px minmax(0,1fr); gap:46px; align-items:start; }
-.archive-years { position:sticky; top:32px; display:flex; flex-direction:column; gap:4px; padding-top:1px; }
-.archive-years a { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:10px 12px; color:var(--text); font-size:14px; line-height:1.6; border-radius:6px; font-variant-numeric:tabular-nums; }
+.archive-years {
+  position:sticky; top:calc(var(--header-height) + 32px);
+  /* 可复用归档底部的 48px 留白，过矮时至少留下一行。 */
+  margin-bottom:-48px; max-height:max(44px,calc(var(--archive-bottom,100dvh) - var(--header-height) - 48px));
+  overflow:auto; scrollbar-width:thin;
+  display:flex; flex-direction:column; gap:4px; padding-top:1px;
+}
+.archive-years a { display:flex; flex:none; align-items:center; justify-content:space-between; gap:14px; padding:10px 12px; color:var(--text); font-size:14px; line-height:1.6; border-radius:6px; font-variant-numeric:tabular-nums; }
 .archive-year-count { color:color-mix(in srgb,var(--muted) 80%,var(--text)); font-size:12px; white-space:nowrap; }
-.archive-years a:is(:hover,:focus-visible) { background:var(--soft); color:var(--accent); }
+.archive-years a:is([aria-current],:hover,:focus-visible) { background:var(--soft); color:var(--accent); }
+.archive-years a[aria-current] { box-shadow:inset 3px 0 var(--accent); }
+.archive-years a:focus-visible { outline-offset:-3px; }
 .archive-content { min-width:0; }
 .archive-group { scroll-margin-top:32px; }
 .archive-group+.archive-group { margin-top:40px; }
 .archive-group h2 { margin:0 0 12px; padding:0 24px; font:700 26px/1.4 'Victor Serif','Songti SC',serif; letter-spacing:0; }
 /* 轻卡片只承载分类入口，标签保留文字链接，不添加文章预览。 */
 .category-links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; max-width:860px; }
-.category-link { display:flex; flex-direction:column; justify-content:space-between; gap:20px; min-width:0; min-height:126px; padding:24px 28px; color:var(--text); background:var(--surface); border-radius:12px; transition:background-color 180ms ease; }
+.category-link { position:relative; isolation:isolate; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; gap:20px; min-width:0; min-height:126px; padding:24px 28px; color:var(--text); background:var(--surface); border-radius:12px; transition:background-color 180ms ease; }
+/* 同一段海流取不同波峰。左侧为分类名留白，下方让出篇数和箭头。 */
+@supports (mask-image:linear-gradient(black,transparent)) {
+  .category-link::before {
+    content:""; position:absolute; inset:0 -12% 36% 0; z-index:-1; pointer-events:none;
+    background:linear-gradient(90deg,transparent max(25%,104px),var(--accent) 90%);
+    mask:url(/img/tidal-lines.svg) var(--crest,left) center/max(170%,285px) 100% no-repeat;
+    opacity:.34;
+  }
+  .category-link:nth-child(even)::before { --crest:right; }
+  .category-link:nth-child(n+3)::before { scale:1 -1; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .category-link::before { transition:transform .65s cubic-bezier(.2,.8,.2,1),opacity .35s; }
+  .category-link:is(:hover,:focus-visible)::before { transform:translateX(-7%); opacity:.5; }
+  .browse-arrow { transition:transform .32s cubic-bezier(.2,1.4,.35,1),stroke .16s; }
+  .browse-row:is(.is-active,:focus-visible) .browse-arrow { transform:translateX(4px); }
+}
 .category-link h2 { margin:0; font:700 24px/1.4 'Victor Serif','Songti SC',serif; letter-spacing:0; }
 .category-count { color:color-mix(in srgb,var(--muted) 80%,var(--text)); font-size:13px; font-weight:400; line-height:1.6; white-space:nowrap; }
 .category-tail { display:flex; align-items:center; justify-content:space-between; gap:24px; }
@@ -56,7 +81,7 @@
   .browse-marker { display:none; }
   .browse-row.is-active h3 { color:var(--text); transform:none; }
   .archive-layout { display:block; }
-  .archive-years { position:static; flex-direction:row; flex-wrap:wrap; gap:4px 12px; padding:0; margin:0 0 34px; }
+  .archive-years { position:static; max-height:none; overflow:visible; flex-direction:row; flex-wrap:wrap; gap:4px 12px; padding:0; margin:0 0 34px; }
   .archive-years a { justify-content:flex-start; gap:9px; padding:7px 8px; }
   .archive-group { scroll-margin-top:24px; }
   .archive-group+.archive-group { margin-top:32px; }

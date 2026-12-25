@@ -1,137 +1,164 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="zh-CN">
 <head>
-  <meta http-equiv="content-type" content="text/html; charset=UTF-8" >
-  <meta name="viewport" content="width=1080px">
-  <meta name="renderer" content="webkit">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge" >
-  <meta name="description" content="404 Not Found：该页无法显示">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
   
-  <title>404 Not Found：该页无法显示 | 三水のBlog</title>
-  <link rel="dns-prefetch" href="https://sanshui.findn.cn">
-  <link rel="alternative" href="/atom.xml" title="三水のBlog" type="application/atom+xml">
-  <link rel="icon" href="/img/favicon.png">
-  <link rel="stylesheet" type="text/css" href="/css/main.0cf68a.css">
-  <style type="text/css">
-    .catch-the-cat canvas{
-    max-width: 600px;
-    width: 100%;
-    height: auto;
-    margin: 10px 10px 10px 10px;
-	}
-    .errorpPage-operate .operateBtn {
-		width: 180px;
-		height: 28px;
-		margin-left: 0px;
-		margin-top: 10px;
-		background: #009CFF;
-		border-bottom: 4px solid #0188DE;
-		text-align: center;
-		display: inline-block;
-		font-size: 14px;
-		color: #fff;
-	  }
+  <title>404 · 页面未找到 | Victor 的自留地</title>
+  
+  <meta name="description" content="前端开发、AI Coding 与生活记录。Victor 的个人博客。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="404 · 页面未找到">
+<meta property="og:url" content="https://www.victoryeah.com/404.html">
+<meta property="og:site_name" content="Victor 的自留地">
+<meta property="og:description" content="前端开发、AI Coding 与生活记录。Victor 的个人博客。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://www.victoryeah.com/img/avatar.jpg">
+<meta property="article:published_time" content="2026-12-24T14:08:11.702Z">
+<meta property="article:modified_time" content="2026-12-24T14:08:11.702Z">
+<meta property="article:author" content="Victor Ye">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://www.victoryeah.com/img/avatar.jpg">
+  
+  
+  
+  <link rel="icon" href="/img/favicon.ico">
+  <link rel="alternate" type="application/atom+xml" title="RSS" href="/atom.xml">
+  
+  
+  <script>
+    // 仅站内普通跳转播放入场动画，保留首次揭幕、锚点定位和历史滚动恢复。
+    if (!location.hash && document.referrer.startsWith(location.origin + '/') &&
+        performance.getEntriesByType?.('navigation')[0]?.type === 'navigate') {
+      document.documentElement.classList.add('page-arrival');
+    }
+    // 首次访问默认深色，只有主动选择跟随系统时才读取系统配色。
+    try {
+      const preference = localStorage.getItem('victor-theme');
+      const light = preference === 'light' || (preference === 'system' && !matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = light ? 'light' : 'dark';
+    } catch (_) { document.documentElement.dataset.theme = 'dark'; }
+  </script>
+  
+    <link rel="stylesheet" href="/css/site.css">
+  
+  
+  
+  
+  
+  
+    <meta name="robots" content="noindex">
+    <link rel="stylesheet" href="/css/not-found.css">
+  
+  
+  
+  <script defer src="/js/site.js"></script>
+<meta name="generator" content="Hexo 6.0.0"></head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Victor 的自留地首页"><img src="/img/avatar.jpg" width="36" height="36" alt=""><span>Victor 的自留地<span class="brand-dot">.</span></span></a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/" >主页</a>
+      <a href="/archives/" >归档</a>
+      <a href="/categories/" >分类</a>
+      <a href="/about/" >关于</a>
+    </nav>
+    <div class="header-actions">
+      <button type="button" class="search-trigger" data-open-search aria-label="搜索全文"><span>搜索</span><kbd>⌘ K</kbd></button>
+      <fieldset class="theme-picker">
+        <legend class="sr-only">配色模式</legend>
+        <label class="theme-option" title="浅色">
+          <input class="sr-only" type="radio" name="theme-mode" value="light">
+          <span class="theme-option-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></span>
+          <span class="sr-only">浅色</span>
+        </label>
+        <label class="theme-option" title="深色">
+          <input class="sr-only" type="radio" name="theme-mode" value="dark" checked>
+          <span class="theme-option-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg></span>
+          <span class="sr-only">深色</span>
+        </label>
+        <label class="theme-option" title="跟随系统">
+          <input class="sr-only" type="radio" name="theme-mode" value="system">
+          <span class="theme-option-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M12 17v4m-4 0h8"></path></svg></span>
+          <span class="sr-only">跟随系统</span>
+        </label>
+      </fieldset>
+      
+    </div>
+  </header>
+  
+  <main id="main">
+<section class="not-found" aria-labelledby="not-found-title">
+  <p class="not-found-code" aria-hidden="true">404</p>
+  <h1 id="not-found-title">页面未找到</h1>
+  <p>链接可能有误，或页面已被移走。</p>
+  <div class="not-found-actions">
+    <a class="primary-link" href="/">返回首页</a>
+    <button type="button" data-open-search>搜索文章</button>
+    <a href="/archives/">浏览归档</a>
+  </div>
+</section>
 
-	.errorpPage-operate .operateBtn:hover {
-		background: #5BBFFF;
-	  }
-	.title {
-    font-size: 20px;
-    margin-top: 15px;
-    font-weight: 700;
-    color: rgb(0, 136, 204);
-    display: inline;
-   }	
-  </style>
-    
 
-</head>
+</main>
+  <footer class="site-footer" id="footer">
+    <svg class="footer-waves" viewBox="0 0 1440 108" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="currentColor" opacity=".055" d="M0 63C340 124 626 43 970 76S1314 86 1440 56V108H0Z"/>
+      <path fill="currentColor" opacity=".065" d="M0 91C285 115 662 65 949 82S1320 100 1440 69V108H0Z"/>
+      <path fill="none" stroke="currentColor" opacity=".12" d="M0 91C285 115 662 65 949 82S1320 100 1440 69"/>
+    </svg>
+    <div class="footer-inner">
+      <div>
+        <a class="footer-name" href="/">Victor 的自留地<span class="brand-dot">.</span></a>
+        <p>Code Clarity &gt; Code Brevity</p>
+      </div>
+      <div class="footer-credits">
+        <span>© 2026 Victor Ye</span>
+        <a class="footer-icp" href="https://beian.miit.gov.cn/" rel="noopener noreferrer" target="_blank">沪ICP备2026072427号-1</a>
+        <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license noopener">CC BY-NC-SA 4.0</a>
+      </div>
+      <div class="footer-links">
+        <nav aria-label="社交与订阅">
+          
+<a class="footer-social" href="https://github.com/yyxTheOracle" target="_blank" rel="noopener noreferrer" aria-label="访问 Victor 的 GitHub 主页（在新标签页打开）" title="GitHub">
+  <svg class="social-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+  
+</a>
+<a class="footer-social" href="https://www.xiaohongshu.com/user/profile/5bffbf6a51783a6fd2c762bb" target="_blank" rel="noopener noreferrer" aria-label="访问 Victor 的小红书主页（在新标签页打开）" title="小红书">
+  <svg class="social-icon social-icon-xhs" width="16" height="16" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true" focusable="false"><rect width="37" height="37" x="5.5" y="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round" rx="4" ry="4"/><path fill="none" stroke-linecap="round" stroke-linejoin="round" d="M32.254 19.374v9.252m-5.781-7.776v7.776M24.95 20.85h3.047m-4.038 7.776h4.803m1.599-7.776h4.13c.49 0 .885.396.885.885v2.696"/><path fill="none" stroke-linecap="round" stroke-linejoin="round" d="M29.815 24.43h7.194a.99.99 0 0 1 .99.991v2.214a.99.99 0 0 1-.99.99h-1.83m1.859-7.308l.962-.89m-16.316 8.199h-2.118m-2.378-6.655l.697 5.07m-7.202-5.07L10 27.3m3.922-7.926v7.892c0 .75-.609 1.36-1.36 1.36H12.2m9.484-9.252l-1.367 3.253h1.866l-1.367 3.252h1.865"/></svg>
+  
+</a>
+<a class="footer-social" href="https://www.instagram.com/victorye0106/" target="_blank" rel="noopener noreferrer" aria-label="访问 Victor 的 Instagram 主页（在新标签页打开）" title="Instagram">
+  <svg class="social-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+  
+</a>
 
-<body style="background: #fff;">
-
-
-	<article id="page-404" class="article article-type-page " itemscope itemprop="blogPost">
-		<header class="article-header">
-			<h1 class="article-title_code_ant" itemprop="name"><a href="javascript:window.location.reload()">404 Not Found：该页无法显示 </a></h1>
-		</header>
-		  
-		<div align="center">
-			<div class="title">游戏《圈小猫》</div>
-			<div id="catch-the-cat"  class="catch-the-cat" align="center"></div>	
-			<div class="errorpPage-operate">
-				<a href="javascript:window.location.reload()" class="operateBtn" title="刷新试试">刷新试试</a>
-				<a href="/" class="operateBtn" title="返回首页">返回首页</a>
-			</div>
-		</div>
-    </article>
-
-	<script src="https://qiniu.findn.cn/blog/static/js/phaser.min.js"></script>
-	<script src="https://qiniu.findn.cn/blog/static/js/catch-the-cat.js"></script>
-	<script>
-	  window.game = new CatchTheCatGame({
-		w: 11,
-		h: 11,
-		r: 20,
-		backgroundColor: 0xffffff,
-		parent: 'catch-the-cat',
-		statusBarAlign: 'center',
-		credit: '三水のBlog'
-	  });
-	</script>
-
-	<!--添加爱心鼠标特效-->
-	<script type="text/javascript">
-		! function (e, t, a) {
-		function n() {
-			c(".heart{width: 10px;height: 10px;position: fixed;background: #f00;transform: rotate(45deg);-webkit-transform: rotate(45deg);-moz-transform: rotate(45deg);}.heart:after,.heart:before{content: '';width: inherit;height: inherit;background: inherit;border-radius: 50%;-webkit-border-radius: 50%;-moz-border-radius: 50%;position: fixed;}.heart:after{top: -5px;}.heart:before{left: -5px;}"), o(), r()
-		}
-
-		function r() {
-			for (var e = 0; e < d.length; e++) d[e].alpha <= 0 ? (t.body.removeChild(d[e].el), d.splice(e, 1)) : (d[e].y--, d[e].scale += .004, d[e].alpha -= .013, d[e].el.style.cssText = "left:" + d[e].x + "px;top:" + d[e].y + "px;opacity:" + d[e].alpha + ";transform:scale(" + d[e].scale + "," + d[e].scale + ") rotate(45deg);background:" + d[e].color + ";z-index:99999");
-			requestAnimationFrame(r)
-		}
-
-		function o() {
-			var t = "function" == typeof e.onclick && e.onclick;
-			e.onclick = function (e) {
-				t && t(), i(e)
-			}
-		}
-
-		function i(e) {
-			var a = t.createElement("div");
-			a.className = "heart", d.push({
-				el: a,
-				x: e.clientX - 5,
-				y: e.clientY - 5,
-				scale: 1,
-				alpha: 1,
-				color: s()
-			}), t.body.appendChild(a)
-		}
-
-		function c(e) {
-			var a = t.createElement("style");
-			a.type = "text/css";
-			try {
-				a.appendChild(t.createTextNode(e))
-			} catch (t) {
-				a.styleSheet.cssText = e
-			}
-			t.getElementsByTagName("head")[0].appendChild(a)
-		}
-
-		function s() {
-			return "rgb(" + ~~(255 * Math.random()) + "," + ~~(255 * Math.random()) + "," + ~~(255 * Math.random()) + ")"
-		}
-		var d = [];
-		e.requestAnimationFrame = function () {
-			return e.requestAnimationFrame || e.webkitRequestAnimationFrame || e.mozRequestAnimationFrame || e.oRequestAnimationFrame || e.msRequestAnimationFrame || function (e) {
-				setTimeout(e, 1e3 / 60)
-			}
-		}(), n()
-	}(window, document);
-	</script>
-
+          <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="5" cy="19" r="1.5" fill="currentColor" stroke="none"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/>
+            </svg>
+          </a>
+        </nav>
+        <span>Hexo / Vercel</span>
+      </div>
+    </div>
+  </footer>
+  <dialog id="search-dialog" aria-labelledby="search-title">
+    <div class="search-heading"><h2 id="search-title">在文章里找一找</h2><button type="button" class="plain-button" data-close-search aria-label="关闭搜索">关闭 <kbd>Esc</kbd></button></div>
+    <label for="site-search" class="sr-only">搜索标题与正文</label>
+    <input id="site-search" type="search" placeholder="试试 Channel、缓冲区、Electron…" autocomplete="off">
+    <div id="search-results" role="region" aria-label="搜索结果" aria-live="polite"><p class="search-hint">搜索标题和正文，直接跳到相关章节。</p></div>
+  </dialog>
+  
+  <!-- production-only:analytics -->
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
+  <!-- /production-only:analytics -->
 </body>
 </html>
