@@ -17,7 +17,9 @@
 .about-intro { grid-column:1; }
 .about-detail { display:grid; gap:var(--about-gap); }
 .about-page a { color:var(--accent); text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:5px; }
-.about-page a:hover { text-decoration-color:var(--accent); }
+@media (hover:hover) {
+  .about-page a:hover { text-decoration-color:var(--accent); }
+}
 .about-page a:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
 .about-contact ul { list-style:none; padding:0; margin-block:10px 0; }
 .about-contact li+li { margin-block-start:8px; }

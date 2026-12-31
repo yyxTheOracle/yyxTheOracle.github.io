@@ -21,7 +21,9 @@ html.media-viewer-open { overflow:hidden; }
 @keyframes mediaViewerPopIn { from { opacity:0; transform:scale(.975); } to { opacity:1; transform:scale(1); } }
 .media-viewer-header { flex:none; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:calc(16px + env(safe-area-inset-top,0px)) 28px 8px; z-index:2; }
 .media-viewer-close { width:36px; height:36px; margin-left:auto; padding:0; border:0; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; background:color-mix(in srgb,var(--soft) 82%,transparent); color:var(--muted); transition:background-color .16s,color .16s; }
-.media-viewer-close:hover { background:var(--accent-soft); color:var(--accent); }
+@media (hover:hover) {
+  .media-viewer-close:hover { background:var(--accent-soft); color:var(--accent); }
+}
 .media-viewer-icon { width:18px; height:18px; display:block; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .media-viewer-viewport { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:none; -ms-overflow-style:none; cursor:default; }
 .media-viewer-viewport::-webkit-scrollbar { display:none; }

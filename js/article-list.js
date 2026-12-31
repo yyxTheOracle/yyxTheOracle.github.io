@@ -1,6 +1,8 @@
 (() => {
   'use strict';
 
+  const canHover = window.matchMedia('(hover: hover)');
+
   // 首页和浏览页复用同一种阅读反馈，不预选文章，也不拦截原生链接。
   document.querySelectorAll('.cursor-list,.browse-list').forEach(list => {
     const rowSelector = '.cursor-row,[data-browse-row]';
@@ -26,17 +28,18 @@
       align();
     }
 
-    // 键盘焦点可保留提示；鼠标点击留下的普通 focus 不算悬停。
+    // 焦点事件不带 pointerType，触屏上忽略残留的 :hover，仍允许键盘焦点高亮。
     function restore(event) {
       if (event.pointerType === 'touch') return;
-      const row = rows.find(row => row.matches(':hover')) || rows.find(row => row.matches(':focus-visible'));
+      const hovered = canHover.matches && rows.find(row => row.matches(':hover'));
+      const row = hovered || rows.find(row => row.matches(':focus-visible'));
       // 切换焦点时，上一行的 blur 可能已清空 active。
       highlight(row, event.type === 'focus' ? event.relatedTarget : active);
     }
 
     rows.forEach(row => {
       row.addEventListener('pointerenter', event => {
-        if (event.pointerType !== 'touch') highlight(row, event.relatedTarget?.closest?.(rowSelector));
+        if (canHover.matches && event.pointerType !== 'touch') highlight(row, event.relatedTarget?.closest?.(rowSelector));
       });
       row.addEventListener('pointerleave', restore);
       row.addEventListener('focus', restore);

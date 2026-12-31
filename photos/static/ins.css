@@ -21,9 +21,6 @@
 	padding: 10px 0;
 	color: #cdcdcd;
 }
-.instagram .open-ins:hover{
-	color: #657b83;
-}
 .instagram .year{
 	display: inline;
 }
@@ -110,8 +107,13 @@
     color: #999;
     z-index: 1;
 }
-.instagram .album div.img-box .img-bg:hover{
-	opacity: 0;
+@media (hover:hover) {
+	.instagram .open-ins:hover{
+		color: #657b83;
+	}
+	.instagram .album div.img-box .img-bg:hover{
+		opacity: 0;
+	}
 }
 .photos-btn-wrap {
 	border-bottom: 1px solid #e5e5e5;

@@ -4,7 +4,6 @@
 .article-gallery-heading strong { flex:1; min-width:0; font-size:16px; line-height:1.45; font-weight:600; }
 .article-gallery-status { color:var(--muted); font:500 12px/1.3 ui-monospace,monospace; white-space:nowrap; }
 .article-gallery-open { display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:4px 0 4px 8px; border:0; background:none; color:var(--accent); font-family:inherit; font-size:13px; line-height:1.4; font-weight:600; white-space:nowrap; cursor:pointer; }
-.article-gallery-open:hover { text-decoration:underline; text-underline-offset:3px; }
 .article-gallery-open svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; }
 .article-gallery-open[hidden] { display:none; }
 /* 翻页按钮定位在滚动区外，读长表时始终停在阅读区两侧。 */
@@ -17,7 +16,6 @@
 /* 圆底比点击区域每侧内收 4px，给表格边列留出空间。 */
 .article-gallery-step::before { content:""; position:absolute; z-index:-1; inset:4px; border:1px solid var(--line); border-radius:50%; background:color-mix(in srgb,var(--surface) 94%,transparent); box-shadow:0 1px 5px #0003; }
 .article-gallery-step .media-viewer-icon { width:28px; height:28px; stroke-width:2.1; }
-.article-gallery-step:hover:not(:disabled)::before { background:var(--accent-soft); border-color:var(--accent); }
 .article-gallery-step:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
 .article-gallery-step:disabled { opacity:.25; cursor:default; }
 /* 图注在主图下方用整行宽度排版，纯编号图组由选图按钮显示图号。 */
@@ -36,7 +34,6 @@
 .article-gallery-hint { position:absolute; right:10px; top:calc(var(--gallery-image-height) - 8px); transform:translateY(-100%); padding:3px 8px; border-radius:4px; font-size:11px; line-height:1.5; font-weight:500; color:white; background:rgba(17,24,30,.85); pointer-events:none; }
 .article-gallery-thumbnails { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,146px),1fr)); gap:4px clamp(8px,2.5%,20px); padding-top:8px; }
 .article-gallery-thumbnail { display:flex; gap:10px; align-items:center; min-width:0; min-height:58px; padding:5px 4px 8px; border:0; border-bottom:2px solid var(--line); border-radius:0; background:transparent; color:var(--muted); text-align:left; font-family:inherit; cursor:pointer; }
-.article-gallery-thumbnail:hover { background:var(--soft); }
 .article-gallery-thumbnail[aria-pressed="true"] { border-bottom-color:var(--accent); color:var(--text); font-weight:650; }
 .article-gallery-thumbnail:focus-visible,.article-gallery-open:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 .article-prose .article-gallery-thumbnail img { flex:none; display:block; width:57px; height:39px; margin:0; border:0; border-radius:3px; object-fit:cover; object-position:top left; }
@@ -62,7 +59,6 @@
 :root[data-theme="dark"] .media-viewer-step { box-shadow:0 8px 26px rgba(0,0,0,.42); }
 .media-viewer-step.prev { left:max(16px,calc(50% - 652px)); }
 .media-viewer-step.next { right:max(16px,calc(50% - 652px)); }
-.media-viewer-step:hover:not(:disabled) { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
 .media-viewer-step:disabled { opacity:.18; cursor:default; }
 .media-viewer-step[hidden] { display:none; }
 .media-viewer-viewport[data-fitted="true"] { touch-action:pan-y pinch-zoom; cursor:default; }
@@ -70,7 +66,13 @@
 .media-viewer-filmstrip::-webkit-scrollbar { display:none; }
 .media-viewer-filmstrip[hidden] { display:none; }
 .media-viewer-thumb { flex:none; width:44px; height:34px; padding:0; border:2px solid transparent; border-radius:6px; overflow:hidden; opacity:.45; transform:scale(.94); background:var(--soft); transition:opacity .18s,transform .18s,border-color .18s,width .18s; }
-.media-viewer-thumb:hover { opacity:.82; }
+@media (hover:hover) {
+  .article-gallery-open:hover { text-decoration:underline; text-underline-offset:3px; }
+  .article-gallery-step:hover:not(:disabled)::before { background:var(--accent-soft); border-color:var(--accent); }
+  .article-gallery-thumbnail:hover { background:var(--soft); }
+  .media-viewer-step:hover:not(:disabled) { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
+  .media-viewer-thumb:hover { opacity:.82; }
+}
 .media-viewer-thumb[aria-current="true"] { opacity:1; width:54px; transform:scale(1); border-color:var(--accent); }
 .media-viewer-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
 @media (max-width:700px) {

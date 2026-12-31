@@ -13,7 +13,7 @@
 .browse-row:is(.is-active,:focus-visible) h3 { color:var(--accent); transform:translateX(3px); }
 .browse-row:is(.is-active,:focus-visible) .browse-arrow { stroke:var(--accent); }
 .browse-row:focus-visible { outline-offset:-3px; }
-/* 原生年份锚点在没有脚本时也能跳转；手机改成横向换行目录。 */
+/* 原生年份锚点在没有脚本时也能跳转；宽屏用左栏，手机用单行吸顶导航。 */
 .archive-layout { display:grid; grid-template-columns:108px minmax(0,1fr); gap:46px; align-items:start; }
 .archive-years {
   position:sticky; top:calc(var(--header-height) + 32px);
@@ -24,9 +24,10 @@
 }
 .archive-years a { display:flex; flex:none; align-items:center; justify-content:space-between; gap:14px; padding:10px 12px; color:var(--text); font-size:14px; line-height:1.6; border-radius:6px; font-variant-numeric:tabular-nums; }
 .archive-year-count { color:color-mix(in srgb,var(--muted) 80%,var(--text)); font-size:12px; white-space:nowrap; }
-.archive-years a:is([aria-current],:hover,:focus-visible) { background:var(--soft); color:var(--accent); }
-.archive-years a[aria-current] { box-shadow:inset 3px 0 var(--accent); }
-.archive-years a:focus-visible { outline-offset:-3px; }
+.archive-group .archive-year-count { display:none; }
+/* 触屏点击后可能保留悬停状态，选中标记只跟随当前年份。 */
+.archive-years a[aria-current] { background:var(--soft); color:var(--accent); box-shadow:inset 3px 0 var(--accent); }
+.archive-years a:focus-visible { color:var(--accent); outline-offset:-3px; }
 .archive-content { min-width:0; }
 .archive-group { scroll-margin-top:32px; }
 .archive-group+.archive-group { margin-top:40px; }
@@ -47,7 +48,8 @@
 }
 @media(prefers-reduced-motion:no-preference) {
   .category-link::before { transition:transform .65s cubic-bezier(.2,.8,.2,1),opacity .35s; }
-  .category-link:is(:hover,:focus-visible)::before { transform:translateX(-7%); opacity:.5; }
+  .category-link:focus-visible::before { transform:translateX(-7%); opacity:.5; }
+  .category-link:focus-visible .category-arrow { transform:translateX(4px); }
   .browse-arrow { transition:transform .32s cubic-bezier(.2,1.4,.35,1),stroke .16s; }
   .browse-row:is(.is-active,:focus-visible) .browse-arrow { transform:translateX(4px); }
 }
@@ -55,23 +57,34 @@
 .category-count { color:color-mix(in srgb,var(--muted) 80%,var(--text)); font-size:13px; font-weight:400; line-height:1.6; white-space:nowrap; }
 .category-tail { display:flex; align-items:center; justify-content:space-between; gap:24px; }
 .category-arrow { width:18px; height:18px; flex:none; fill:none; stroke:var(--muted); stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; transition:transform 180ms cubic-bezier(.16,1,.3,1); }
-.category-link:is(:hover,:focus-visible) { background:var(--soft); }
-.category-link:is(:hover,:focus-visible) h2 { color:var(--accent); }
-.category-link:is(:hover,:focus-visible) .category-arrow { stroke:var(--accent); transform:translateX(4px); }
+.category-link:focus-visible { background:var(--soft); }
+.category-link:focus-visible h2 { color:var(--accent); }
+.category-link:focus-visible .category-arrow { stroke:var(--accent); }
 .category-tags { margin-top:42px; }
 .category-tags h2 { margin:0 0 14px; font-size:20px; font-weight:600; line-height:1.5; }
 .category-tag-links { display:flex; flex-wrap:wrap; gap:6px 18px; max-width:860px; }
 .category-tag-links a { display:inline-flex; align-items:baseline; gap:8px; padding:5px 0; color:var(--accent); font-size:14px; }
 .category-tag-links span { color:color-mix(in srgb,var(--muted) 80%,var(--text)); font-size:12px; }
-.category-tag-links a:is(:hover,:focus-visible) { color:var(--text); }
+.category-tag-links a:focus-visible { color:var(--text); }
 /* 详情页保留分类和标签的区别，使用原生链接切换同级主题。 */
 .browse-breadcrumb { margin-bottom:24px; font-size:13px; color:var(--muted); }
-.browse-breadcrumb a:hover { color:var(--accent); }
 .browse-topic-links { display:flex; flex-wrap:wrap; gap:8px 10px; margin:28px 0 36px; }
 .browse-topic-links a { padding:7px 12px; border-radius:5px; color:var(--muted); font-size:14px; }
 .browse-topic-links a span { margin-left:9px; font-size:12px; }
-.browse-topic-links a[aria-current],.browse-topic-links a:hover { background:var(--soft); color:var(--accent); }
+.browse-topic-links a[aria-current] { background:var(--soft); color:var(--accent); }
 .browse-detail .browse-heading { margin-bottom:20px; }
+@media (hover:hover) {
+  .archive-years a:hover,.browse-breadcrumb a:hover { color:var(--accent); }
+  .category-link:hover { background:var(--soft); }
+  .category-link:hover h2 { color:var(--accent); }
+  .category-link:hover .category-arrow { stroke:var(--accent); }
+  .category-tag-links a:hover { color:var(--text); }
+  .browse-topic-links a:hover { background:var(--soft); color:var(--accent); }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .category-link:hover::before { transform:translateX(-7%); opacity:.5; }
+  .category-link:hover .category-arrow { transform:translateX(4px); }
+}
 @media(max-width:700px) {
   .browse-shell { padding:38px 20px 30px; }
   .browse-heading { margin-bottom:36px; }
@@ -80,12 +93,21 @@
   .browse-row h3 { font-size:19px; }
   .browse-marker { display:none; }
   .browse-row.is-active h3 { color:var(--text); transform:none; }
-  .archive-layout { display:block; }
-  .archive-years { position:static; max-height:none; overflow:visible; flex-direction:row; flex-wrap:wrap; gap:4px 12px; padding:0; margin:0 0 34px; }
-  .archive-years a { justify-content:flex-start; gap:9px; padding:7px 8px; }
-  .archive-group { scroll-margin-top:24px; }
+  /* 页头高度已计入全局滚动留白，年份锚点仅需再让出这行导航。 */
+  .archive-layout { display:block; --archive-rail-height:47px; }
+  .archive-years {
+    top:var(--header-height); z-index:2; height:var(--archive-rail-height); max-height:none;
+    flex-direction:row; gap:0; padding:0; margin:0 0 26px;
+    overflow-x:auto; overflow-y:hidden; scrollbar-width:none; background:var(--bg); border-bottom:1px solid var(--line);
+  }
+  .archive-years::-webkit-scrollbar { display:none; }
+  .archive-years a { flex:1 0 44px; justify-content:center; padding:0; border-radius:0; color:var(--muted); }
+  .archive-years a[aria-current] { background:none; box-shadow:inset 0 -2px; }
+  .archive-years .archive-year-count { display:none; }
+  .archive-group { scroll-margin-top:calc(var(--archive-rail-height) + 10px); }
   .archive-group+.archive-group { margin-top:32px; }
-  .archive-group h2 { padding:0; margin-bottom:10px; font-size:24px; }
+  .archive-group h2 { display:flex; align-items:baseline; gap:10px; padding:0; margin-bottom:10px; font-size:24px; }
+  .archive-group .archive-year-count { display:inline; font:400 13px/1.6 system-ui,sans-serif; }
   .category-links { gap:12px; }
   .category-link { min-height:112px; padding:18px; gap:16px; }
   .category-link h2 { font-size:22px; }
@@ -101,5 +123,5 @@
 @media(prefers-reduced-motion:reduce) {
   html { scroll-behavior:auto; }
   .browse-marker,.browse-row h3,.category-link,.category-arrow { transition:none; }
-  .browse-row:is(.is-active,:focus-visible) h3,.category-link:is(:hover,:focus-visible) .category-arrow { transform:none; }
+  .browse-row:is(.is-active,:focus-visible) h3 { transform:none; }
 }

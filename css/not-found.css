@@ -20,7 +20,10 @@ body { min-height:100vh; min-height:100svh; display:flex; flex-direction:column;
 .not-found-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:12px; margin-top:30px; }
 .not-found-actions > * { padding:10px 18px; min-height:44px; border-radius:8px; font-size:15px; }
 .not-found-actions > :not(.primary-link) { border:1px solid var(--line); background:var(--surface); }
-.not-found-actions > :not(.primary-link):is(:hover,:focus-visible) { color:var(--accent); border-color:var(--accent); }
+.not-found-actions > :not(.primary-link):focus-visible { color:var(--accent); border-color:var(--accent); }
+@media (hover:hover) {
+  .not-found-actions > :not(.primary-link):hover { color:var(--accent); border-color:var(--accent); }
+}
 @media (max-width:420px) {
   .not-found-actions { gap:8px; }
   .not-found-actions > * { padding:9px 11px; font-size:14px; }

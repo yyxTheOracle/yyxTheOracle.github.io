@@ -38,8 +38,7 @@
   .home-motion { display:grid; place-items:center; position:relative; width:34px; height:38px; cursor:pointer; }
   .home-motion input { inset:0; width:100%; height:100%; margin:0; clip:auto; opacity:0; cursor:inherit; }
   .home-motion input:checked + span .motion-off { display:none; }
-  .home-motion:hover span,.home-motion input:focus-visible + span { background:var(--soft); color:var(--accent); }
-  .home-motion input:focus-visible + span { outline:2px solid var(--accent); outline-offset:2px; }
+  .home-motion input:focus-visible + span { background:var(--soft); color:var(--accent); outline:2px solid var(--accent); outline-offset:2px; }
   .home-intro::before { animation:water-rays 7s ease-in-out infinite alternate paused; }
   .home-intro:has(.ocean-scene.is-running)::before { animation-play-state:running; }
 }
@@ -69,7 +68,7 @@
     animation:surface-letter .32s cubic-bezier(.19,.83,.3,1) calc(1120ms + 29ms * var(--order)) backwards;
   }
   .hero-word.is-flipping .hero-word-current { transform:translateY(-.22em) rotateX(87deg); }
-  .social-link:is(:hover,:focus-visible) .social-icon { transform:translateY(-2px) rotate(-9deg) scale(1.1); }
+  .social-link:focus-visible .social-icon { transform:translateY(-2px) rotate(-9deg) scale(1.1); }
 }
 @keyframes surface-letter {
   from { opacity:0; transform:translateY(.55em) rotate(5deg); }
@@ -77,12 +76,20 @@
 .intro-greeting { font-size:14px; margin-bottom:14px; letter-spacing:.06em; }
 .intro-description { color:#d1e4ec; font-size:16px; }
 .intro-links { gap:12px; margin-top:24px; }
-.home-intro .primary-link,.home-intro .primary-link:is(:hover,:focus-visible) { background:#b4f2e6; color:#072b39; border-radius:999px; }
+.home-intro .primary-link,.home-intro .primary-link:focus-visible { background:#b4f2e6; color:#072b39; border-radius:999px; }
 .primary-link::after { background:#9fe3dc33; border-radius:999px; }
 .social-inline-group { gap:4px; }
 .social-link,.social-icon { background:none; color:#dbf4f7; border-color:transparent; }
-.social-link:is(:hover,:focus-visible) { color:white; background:#ffffff21; border-color:#ffffff2b; }
+.social-link:focus-visible { color:white; background:#ffffff21; border-color:#ffffff2b; }
 .home-intro :focus-visible { outline-color:white; }
+@media (hover:hover) {
+  .home-intro .primary-link:hover { color:#072b39; }
+  .social-link:hover { color:white; background:#ffffff21; border-color:#ffffff2b; }
+  @media (prefers-reduced-motion:no-preference) {
+    .home-motion:hover span { background:var(--soft); color:var(--accent); }
+    .social-link:hover .social-icon { transform:translateY(-2px) rotate(-9deg) scale(1.1); }
+  }
+}
 
 /* 原照和海床共用圆窗尺寸，拖出潜水员时轮廓保持不动。 */
 .profile-portrait { position:relative; flex:none; width:var(--diameter); margin:0 5.4% 0 0; }
@@ -107,7 +114,7 @@
   font:700 15px/1.5 var(--serif);
 }
 .jump-ink svg { color:var(--accent); fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
-.jump-ink:is(:hover,:focus-visible) { color:var(--accent); }
+.jump-ink:focus-visible { color:var(--accent); }
 .featured-post {
   border:1px solid var(--line); border-radius:16px; background:var(--surface);
   box-shadow:0 5px 20px #17365406;
@@ -165,7 +172,7 @@
   border-left:1px solid var(--line); font-variant-numeric:tabular-nums; letter-spacing:.03em;
 }
 .year-rail a:first-child { font:600 14px/1.6 var(--serif); }
-.year-rail a:is(:hover,:focus-visible,[aria-current]) { color:var(--accent); }
+.year-rail a:is(:focus-visible,[aria-current]) { color:var(--accent); }
 .year-rail a[aria-current] { border-left:2px solid; padding-left:19px; }
 .cursor-list { grid-area:2/1; }
 .year-page {
@@ -183,12 +190,17 @@
   content:""; position:absolute; left:-4px; top:16px; width:7px; height:7px; border-radius:50%;
   background:color-mix(in srgb,var(--accent) 35%,var(--line)); box-shadow:0 0 0 5px var(--bg);
 }
-.cursor-row:is(:hover,:focus-visible)::before { background:var(--accent); box-shadow:0 0 0 5px var(--accent-soft); }
+.cursor-row:focus-visible::before { background:var(--accent); box-shadow:0 0 0 5px var(--accent-soft); }
 .cursor-row h3 { font-size:20px; line-height:1.7; }
 .cursor-meta { margin-top:8px; gap:14px; }
 .cursor-open { color:var(--muted); opacity:.55; }
 .cursor-open span { display:none; }
-.cursor-row:is(:hover,:focus-visible) .cursor-open { color:var(--accent); opacity:1; }
+.cursor-row:focus-visible .cursor-open { color:var(--accent); opacity:1; }
+@media (hover:hover) {
+  .jump-ink:hover,.year-rail a:hover { color:var(--accent); }
+  .cursor-row:hover::before { background:var(--accent); box-shadow:0 0 0 5px var(--accent-soft); }
+  .cursor-row:hover .cursor-open { color:var(--accent); opacity:1; }
+}
 
 /* 时间线在视口中段逐年着色。用原生滚动时间轴，浏览器不支持时保留原有竖线。 */
 @media (prefers-reduced-motion:no-preference) {
@@ -210,12 +222,16 @@
 @media (prefers-reduced-motion:no-preference) {
   .year-jump { transition:color .25s,transform .18s; }
   .year-jump:active { transform:scale(.96); }
-  .jump-ink:is(:hover,:focus-visible) path { stroke-dasharray:1; animation:draw-arrow .55s ease-out; }
+  .jump-ink:focus-visible path { stroke-dasharray:1; animation:draw-arrow .55s ease-out; }
   @keyframes draw-arrow { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
   .year-rail a { transition:color .2s,border-color .2s; }
   .cursor-row::before { transition:background-color .22s,box-shadow .26s; }
   .cursor-open { transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .2s,color .2s; }
-  .cursor-row:is(:hover,:focus-visible) .cursor-open { transform:translateX(4px); }
+  .cursor-row:focus-visible .cursor-open { transform:translateX(4px); }
+  @media (hover:hover) {
+    .jump-ink:hover path { stroke-dasharray:1; animation:draw-arrow .55s ease-out; }
+    .cursor-row:hover .cursor-open { transform:translateX(4px); }
+  }
 }
 
 /* 平板上每篇精选独占一行，避免右侧校庆照片把左侧视频卡片拉得过长。 */
