@@ -1,10 +1,9 @@
 (() => {
   'use strict';
 
-  // 先恢复首页共用的偏好，后续标题和视频脚本直接读取开关的选中状态。
+  // 页眉已恢复偏好，海景、标题和视频都以开关的当前状态为准。
   const control = document.querySelector('#home-motion');
   if (control) {
-    try { control.checked = localStorage.getItem('victor-home-motion') !== 'off'; } catch {}
     control.addEventListener('change', () => {
       try { localStorage.setItem('victor-home-motion', control.checked ? 'on' : 'off'); } catch {}
     });

@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
   
+  <link rel="expect" href="#header-ready" blocking="render">
+  
   <title>标签：前端开发 | Victor 的自留地</title>
   
   <meta name="description" content="前端开发、AI Coding 与生活记录。Victor 的个人博客。">
@@ -26,10 +28,28 @@
   
   
   <script>
+    const navigationType = performance.getEntriesByType?.('navigation')[0]?.type;
+    // 等浏览器把历史位置绘制一帧后再恢复滚动锚定，避免代码折叠、图片排版等触发二次位移。
+    if (navigationType === 'back_forward') {
+      document.documentElement.classList.add('restoring-history');
+      window.addEventListener('pageshow', () => {
+        requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('restoring-history')));
+      }, { once:true });
+    }
     // 仅站内普通跳转播放入场动画，保留首次揭幕、锚点定位和历史滚动恢复。
-    if (!location.hash && document.referrer.startsWith(location.origin + '/') &&
-        performance.getEntriesByType?.('navigation')[0]?.type === 'navigate') {
+    if (navigationType === 'navigate' && !location.hash && document.referrer.startsWith(location.origin + '/')) {
       document.documentElement.classList.add('page-arrival');
+      // 在导航进入 DOM 前确定起点，避免先画出新页高亮，再倒回上一项播放动画。
+      function navPath(pathname) {
+        const path = pathname.replace(/\/index\.html$/, '/');
+        if (path === '/' || /^\/page\/\d+\/$/.test(path)) return '/';
+        if (path.startsWith('/archives/')) return '/archives/';
+        if (path.startsWith('/categories/') || path.startsWith('/tags/')) return '/categories/';
+        if (path === '/about/') return path;
+      }
+      const from = navPath(new URL(document.referrer).pathname);
+      const to = navPath(location.pathname);
+      if (from && to && from !== to) document.documentElement.dataset.navFrom = from;
     }
     // 首次访问默认深色，只有主动选择跟随系统时才读取系统配色。
     try {
@@ -88,7 +108,18 @@
       </fieldset>
       
     </div>
+    <script>
+      // 同一帧恢复配色和动效开关，避免等待外部脚本时滑块先落在默认选项上。
+      try {
+        const saved = localStorage.getItem('victor-theme');
+        const choice = [...document.querySelectorAll('input[name="theme-mode"]')].find(input => input.value === saved);
+        if (choice) choice.checked = true;
+        const motion = document.getElementById('home-motion');
+        if (motion) motion.checked = localStorage.getItem('victor-home-motion') !== 'off';
+      } catch {}
+    </script>
   </header>
+  <span id="header-ready" hidden></span>
   
   <main id="main">
 <div class="browse-shell browse-detail">

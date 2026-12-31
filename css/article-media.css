@@ -1,5 +1,4 @@
-/* 原生弹层沿用主题语义色；预留滚动条空间，打开时正文行宽不变。 */
-html { scrollbar-gutter:stable; }
+/* 弹层打开时禁止底层正文滚动。 */
 html.media-viewer-open { overflow:hidden; }
 /* 图与图注共用一个间距来源，避免图组 gap 和图片 margin 重复叠加。 */
 .article-prose .article-image { max-width:100%; margin:28px auto; }

@@ -14,7 +14,9 @@
   --line:#2c3e4d; --code:#13212d; --shadow:0 24px 90px #0006;
 }
 * { box-sizing:border-box; }
-html { scroll-padding-top:calc(var(--header-height) + 16px); }
+/* 长短页面切换、打开弹层时，固定滚动条占用的宽度。 */
+html { scroll-padding-top:calc(var(--header-height) + 16px); scrollbar-gutter:stable; }
+html.restoring-history { overflow-anchor:none; }
 /* 只有主动点页内链接才平滑滚动，历史记录可以直接恢复原来的位置。 */
 @media (prefers-reduced-motion:no-preference) {
   html.anchor-jump { scroll-behavior:smooth; }
@@ -45,22 +47,15 @@ button,a,select,input,summary { -webkit-tap-highlight-color:transparent; }
 .brand { display:flex; justify-self:start; gap:11px; align-items:center; font-weight:700; letter-spacing:-.5px; font-size:18px; white-space:nowrap; }
 .brand img { width:36px; height:36px; border-radius:50%; }
 .brand-dot { color:var(--accent); }
-.site-nav { position:relative; isolation:isolate; display:flex; align-items:center; gap:6px; font-size:15px; }
+.site-nav { display:flex; align-items:center; gap:6px; font-size:15px; }
 .site-nav a {
+  --nav-muted:color-mix(in srgb,var(--muted) 68%,var(--text));
   display:grid; place-items:center; min-height:40px; padding:0 clamp(14px,1.55vw,21px);
-  font-weight:500; white-space:nowrap; color:color-mix(in srgb,var(--muted) 68%,var(--text)); border-radius:11px;
+  font-weight:500; white-space:nowrap; color:var(--nav-muted); border-radius:11px;
 }
 .site-nav a:is([aria-current],:focus-visible) { color:var(--accent); }
-.site-nav a[aria-current] { font-weight:650; }
+.site-nav a[aria-current] { font-weight:650; background:var(--accent-soft); }
 .site-nav a:focus-visible { outline-offset:-2px; outline-width:2px; }
-.site-nav::before {
-  content:""; position:absolute; z-index:-1; pointer-events:none; inset:1px auto 1px 0;
-  width:var(--nav-width,0); transform:translateX(var(--nav-x,0)); opacity:var(--nav-active,0);
-  background:var(--accent-soft); border-radius:11px;
-}
-@media (prefers-reduced-motion:no-preference) {
-  .site-nav::before { transition:transform .25s cubic-bezier(.22,1,.36,1),opacity .15s; }
-}
 .header-actions { display:flex; justify-self:end; align-items:center; gap:12px; }
 .search-trigger { display:flex; gap:24px; align-items:center; min-height:38px; padding:0 8px 0 13px; background:var(--surface); border:1px solid var(--line); border-radius:11px; color:var(--muted); font-size:13px; }
 .search-trigger kbd { padding:3px 5px; border:1px solid var(--line); border-radius:5px; background:var(--soft); }
@@ -76,27 +71,42 @@ kbd { font:11px ui-monospace,SFMono-Regular,Consolas,monospace; color:var(--mute
 /* 让原生单选框覆盖整个图标，点击不再转交焦点给裁切到 1px 的控件。 */
 .theme-option input { inset:0; margin:0; width:100%; height:100%; clip:auto; opacity:0; cursor:inherit; }
 /* 方向键在吸顶栏内部移动时无需为导航让位，否则浏览器会把已可见的选项滚到屏幕中央。 */
-html:has(.theme-picker:focus-within,.home-motion:focus-within) { scroll-padding-top:0; }
+html:has(.site-header:focus-within) { scroll-padding-top:0; }
 .theme-option-icon { display:grid; pointer-events:none; place-items:center; width:30px; height:30px; border-radius:50%; color:var(--muted); }
 .theme-option-icon svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
 .theme-option input:checked+.theme-option-icon { background:var(--accent); color:var(--surface); }
+/* 首页动效和手机目录共用最后一列，其他页面也保留相同的操作区宽度。 */
+@media (prefers-reduced-motion:no-preference), (max-width:649px) {
+  .header-actions { display:grid; grid-template-columns:auto auto 34px; }
+}
 @media (prefers-reduced-motion:no-preference) {
   .theme-option-icon { transition:color .2s,transform .35s cubic-bezier(.22,1.32,.36,1); }
   @media (hover:hover) {
     .theme-option:hover input:not(:checked)+.theme-option-icon { color:var(--accent); transform:scale(1.13) rotate(-12deg); }
   }
+  /* 沿用一条曲线原地交叉淡化，底色不经过其他页签。 */
+  [data-nav-from] .site-nav a[aria-current] { animation:nav-highlight .24s ease-in-out backwards; }
+  [data-nav-from="/"] .site-nav a[href="/"],
+  [data-nav-from="/archives/"] .site-nav a[href="/archives/"],
+  [data-nav-from="/categories/"] .site-nav a[href="/categories/"],
+  [data-nav-from="/about/"] .site-nav a[href="/about/"] { animation:nav-highlight .24s ease-in-out reverse backwards; }
   /* 让实际内容浮入，避免整页转场快照挡住导航和正文的下一次点击。 */
   .page-arrival #main,.page-arrival .site-footer { animation:page-arrive .28s cubic-bezier(.2,.8,.2,1); }
-  /* 只有切换配色时才使用从图标中心展开的整页效果。 */
-  ::view-transition { pointer-events:none; }
-  .switching-theme::view-transition-old(root),.switching-theme::view-transition-new(root) { animation:none; mix-blend-mode:normal; }
-  .switching-theme::view-transition-new(root) { animation:theme-reveal .56s cubic-bezier(.35,0,.2,1); }
+  /* 只遮住尚未展开的旧配色，下面的新页面保持可点击。 */
+  html.switching-theme { view-transition-name:none; }
+  .switching-theme::view-transition { pointer-events:none; }
+  .switching-theme::view-transition-old(root) {
+    animation:theme-reveal .56s cubic-bezier(.35,0,.2,1) forwards;
+    mask-image:radial-gradient(circle at var(--theme-origin),transparent var(--theme-radius),black calc(var(--theme-radius) + 1px));
+  }
+}
+@keyframes nav-highlight {
+  from { background-color:transparent; color:var(--nav-muted); }
+  to { background-color:var(--accent-soft); color:var(--accent); }
 }
 @keyframes page-arrive { from { opacity:0; transform:translateY(15px); } }
-@keyframes theme-reveal {
-  from { clip-path:circle(0 at var(--theme-origin)); }
-  to { clip-path:circle(145vmax at var(--theme-origin)); }
-}
+@property --theme-radius { syntax:"<length>"; inherits:false; initial-value:0px; }
+@keyframes theme-reveal { to { --theme-radius:145vmax; } }
 /* 焦点画在可见图标上，隐藏的原生 radio 仍保留键盘方向键操作。 */
 .theme-option input:focus-visible+.theme-option-icon { outline:2px solid var(--accent); outline-offset:2px; }
 .home-shell { max-width:1120px; margin:auto; padding:0 24px; }
@@ -391,7 +401,6 @@ html:has(.theme-picker:focus-within,.home-motion:focus-within) { scroll-padding-
 :root:not([data-theme="light"]) .highlight :is(.string,.doctag) { color:#9acbb8; }
 :root:not([data-theme="light"]) .highlight :is(.number,.attr,.built_in) { color:#e7b984; }
 /* 标题固定，只有目录列表能独立滚动。底部为回顶按钮留白。 */
-html:has(.desktop-toc) { scrollbar-gutter:stable; }
 .desktop-toc { position:sticky; top:calc(var(--header-height) + 32px); min-width:0; }
 .desktop-toc h2 { font-size:14px; font-weight:600; line-height:26px; letter-spacing:.035em; padding:0 2px 12px; margin:0; }
 .desktop-toc nav { max-height:calc(100dvh - var(--header-height) - 166px); padding:0 2px 5px; overflow:auto; overscroll-behavior:contain; scrollbar-width:none; mask-image:linear-gradient(var(--start,#000),#000 14px,#000 calc(100% - 14px),var(--end,#000)); }
@@ -523,7 +532,7 @@ html:has(.desktop-toc) { scrollbar-gutter:stable; }
 #waline :is(button,a):focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
 .standalone-page { max-width:800px; margin:50px auto; padding:0 24px; }
 /* 搜索打开时锁住文档，结果列表仍可独立滚动。关闭时立即解除，避免盖过原生锚点跳转。 */
-html:has(#search-dialog[open]) { overflow:hidden; overscroll-behavior:none; scrollbar-gutter:stable; }
+html:has(#search-dialog[open]) { overflow:hidden; overscroll-behavior:none; }
 #search-dialog {
   width:min(700px,calc(100% - 32px)); max-height:min(720px,85dvh); padding:24px; margin:10vh auto auto;
   border:1px solid var(--line); border-radius:12px; color:var(--text); box-shadow:var(--shadow);
@@ -717,13 +726,15 @@ mark { color:var(--accent); background:var(--accent-soft); border-radius:2px; }
 }
 @media (max-width:649px) {
   .site-header { display:flex; flex-wrap:wrap; padding:12px 18px 9px; gap:8px; }
+  /* 分段收到页眉时，站名先为同一行的搜索按钮留出高度。 */
+  .brand { min-height:38px; }
   .header-actions { margin-left:auto; }
   .site-nav { order:3; flex-basis:100%; }
   .site-nav a { flex:1; padding-inline:0; }
   .desktop-toc { display:none; }
   .reading-layout.back-top-layout { display:flex; justify-content:flex-end; padding-right:calc(16px + env(safe-area-inset-right,0px)); bottom:calc(16px + env(safe-area-inset-bottom,0px)); }
-  .mobile-toc-ready .site-nav .mobile-toc-trigger { display:flex; min-height:40px; gap:6px; align-items:center; padding:0 4px 0 12px; border:none; background:transparent; color:var(--accent); }
-  .mobile-toc-ready .mobile-toc { display:none; }
+  .mobile-toc-ready .header-actions .mobile-toc-trigger { display:block; min-height:38px; padding:0; border:none; background:transparent; color:var(--accent); font-size:14px; white-space:nowrap; }
+  :is(.toc-pending,.mobile-toc-ready) .mobile-toc { display:none; }
   .mobile-toc { display:block; background:var(--soft); border:1px solid var(--line); border-radius:6px; margin:26px 0; font-size:13px; }
   .mobile-toc summary { cursor:pointer; padding:11px 15px; color:var(--accent); font-weight:600; }
   .mobile-toc nav { padding:0 14px 14px; max-height:50vh; overflow:auto; }
@@ -784,14 +795,16 @@ mark { color:var(--accent); background:var(--accent-soft); border-radius:2px; }
   #waline .wl-editor { min-height:160px; padding:14px 12px; font-size:16px; }
   #waline .wl-footer { gap:8px; padding:10px 12px; }
 }
-/* 窄屏保留两行导航，让搜索和配色按钮始终与站名同行。 */
-@media (max-width:375px) {
-  .site-header { padding-inline:14px; column-gap:6px; }
-  .brand { font-size:14px; gap:6px; }
-  .header-actions { gap:6px; }
+/* 首页与内页共用窄屏留白，切换时导航文字保持原位。 */
+@media (max-width:410px) {
+  .site-header { padding-inline:12px; column-gap:4px; }
+  .header-actions { grid-template-columns:auto auto 30px; gap:4px; }
   .search-trigger { padding-inline:6px; }
 }
-@media (max-width:345px) {
+@media (max-width:375px) {
+  .brand { font-size:14px; gap:6px; }
+}
+@media (max-width:355px) {
   .brand img { display:none; }
 }
 @media (prefers-reduced-motion:reduce) {

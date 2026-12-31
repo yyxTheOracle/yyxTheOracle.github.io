@@ -35,22 +35,12 @@
 /* 统一的动效偏好放在配色旁。系统要求减少动态效果时，直接保持静态。 */
 .home-motion { display:none; }
 @media (prefers-reduced-motion:no-preference) {
-  .home-motion { display:grid; place-items:center; position:relative; width:34px; height:38px; cursor:pointer; }
+  .home-motion { display:grid; place-items:center; position:relative; height:38px; cursor:pointer; }
   .home-motion input { inset:0; width:100%; height:100%; margin:0; clip:auto; opacity:0; cursor:inherit; }
   .home-motion input:checked + span .motion-off { display:none; }
   .home-motion input:focus-visible + span { background:var(--soft); color:var(--accent); outline:2px solid var(--accent); outline-offset:2px; }
   .home-intro::before { animation:water-rays 7s ease-in-out infinite alternate paused; }
   .home-intro:has(.ocean-scene.is-running)::before { animation-play-state:running; }
-}
-/* 窄屏把操作区的留白让给动效开关，避免站名、搜索和导航被分成三行。 */
-@media (max-width:410px) and (prefers-reduced-motion:no-preference) {
-  .site-header { padding-inline:12px; column-gap:4px; }
-  .header-actions { gap:4px; }
-  .search-trigger { padding-inline:6px; }
-  .home-motion { width:30px; }
-}
-@media (max-width:355px) and (prefers-reduced-motion:no-preference) {
-  .brand img { display:none; }
 }
 @keyframes water-rays {
   from { transform:skewX(-6deg) scaleX(.86); opacity:.35; }

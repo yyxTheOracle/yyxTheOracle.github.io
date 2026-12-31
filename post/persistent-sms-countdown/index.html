@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
   
+  <link rel="expect" href="#header-ready" blocking="render">
+  
   <title>发送验证码后的节流倒计时丨刷新 &amp; 重新进入页面，还原倒计时状态 | Victor 的自留地</title>
   
   <meta name="description" content="前言 最近在做一个 H5 工具，需要手机号 + 验证码登录，很自然地，点击发送验证码后需要等待一段时间才能重新发送，用于请求节流，避免用户疯狂点击：">
@@ -30,10 +32,28 @@
   
   
   <script>
+    const navigationType = performance.getEntriesByType?.('navigation')[0]?.type;
+    // 等浏览器把历史位置绘制一帧后再恢复滚动锚定，避免代码折叠、图片排版等触发二次位移。
+    if (navigationType === 'back_forward') {
+      document.documentElement.classList.add('restoring-history');
+      window.addEventListener('pageshow', () => {
+        requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('restoring-history')));
+      }, { once:true });
+    }
     // 仅站内普通跳转播放入场动画，保留首次揭幕、锚点定位和历史滚动恢复。
-    if (!location.hash && document.referrer.startsWith(location.origin + '/') &&
-        performance.getEntriesByType?.('navigation')[0]?.type === 'navigate') {
+    if (navigationType === 'navigate' && !location.hash && document.referrer.startsWith(location.origin + '/')) {
       document.documentElement.classList.add('page-arrival');
+      // 在导航进入 DOM 前确定起点，避免先画出新页高亮，再倒回上一项播放动画。
+      function navPath(pathname) {
+        const path = pathname.replace(/\/index\.html$/, '/');
+        if (path === '/' || /^\/page\/\d+\/$/.test(path)) return '/';
+        if (path.startsWith('/archives/')) return '/archives/';
+        if (path.startsWith('/categories/') || path.startsWith('/tags/')) return '/categories/';
+        if (path === '/about/') return path;
+      }
+      const from = navPath(new URL(document.referrer).pathname);
+      const to = navPath(location.pathname);
+      if (from && to && from !== to) document.documentElement.dataset.navFrom = from;
     }
     // 首次访问默认深色，只有主动选择跟随系统时才读取系统配色。
     try {
@@ -48,6 +68,13 @@
   
   
   
+    <script>
+      // 外部脚本接管目录前不占用正文空间。若加载失败，解析完成后恢复原生目录。
+      if (typeof window.HTMLDialogElement?.prototype.showModal === 'function') {
+        document.documentElement.classList.add('toc-pending');
+        document.addEventListener('DOMContentLoaded', () => document.documentElement.classList.remove('toc-pending'));
+      }
+    </script>
     <link rel="stylesheet" href="/css/article-media.css">
     <link rel="stylesheet" href="/css/media-viewer-controls.css">
     <script defer src="/js/media-viewer.js"></script>
@@ -90,7 +117,18 @@
       </fieldset>
       
     </div>
+    <script>
+      // 同一帧恢复配色和动效开关，避免等待外部脚本时滑块先落在默认选项上。
+      try {
+        const saved = localStorage.getItem('victor-theme');
+        const choice = [...document.querySelectorAll('input[name="theme-mode"]')].find(input => input.value === saved);
+        if (choice) choice.checked = true;
+        const motion = document.getElementById('home-motion');
+        if (motion) motion.checked = localStorage.getItem('victor-home-motion') !== 'off';
+      } catch {}
+    </script>
   </header>
+  <span id="header-ready" hidden></span>
   
   <main id="main">
 <div class="reading-layout">
@@ -227,9 +265,7 @@
 </button>
 </div>
 
-<button type="button" class="mobile-toc-trigger" aria-haspopup="dialog" aria-controls="mobile-toc-dialog">
-  <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" aria-hidden="true"><path d="M7 5h10M7 10h8M7 15h10M3 5h.3M3 10h.3M3 15h.3"/></svg>目录
-</button>
+<button type="button" class="mobile-toc-trigger" aria-haspopup="dialog" aria-controls="mobile-toc-dialog">目录</button>
 <dialog id="mobile-toc-dialog" aria-labelledby="mobile-toc-title">
   <div class="mobile-toc-heading"><h2 id="mobile-toc-title">本文目录</h2><button type="button" class="plain-button" data-close-toc aria-label="关闭目录">关闭</button></div>
 </dialog>

@@ -32,33 +32,6 @@
     else window.addEventListener('resize', updateHeaderHeight);
   }
 
-  // 底色跟随链接的实际点击范围，手机横排和桌面居中导航共用同一套定位。
-  const nav = header?.querySelector('.site-nav');
-  if (nav) {
-    function markNav(link) {
-      if (link) {
-        const { offsetLeft, offsetWidth } = link;
-        nav.style.setProperty('--nav-x', offsetLeft + 'px');
-        nav.style.setProperty('--nav-width', offsetWidth + 'px');
-      }
-      nav.style.setProperty('--nav-active', link ? 1 : 0);
-    }
-    // 离开导航时优先保留键盘焦点，文章页没有选中项则淡出底色。
-    function restoreNav() {
-      markNav(nav.querySelector('a:focus') || nav.querySelector('a[aria-current]'));
-    }
-    nav.querySelectorAll('a').forEach(link => {
-      link.addEventListener('pointerenter', event => {
-        if (event.pointerType !== 'touch') markNav(link);
-      });
-      link.addEventListener('focus', () => markNav(link));
-      link.addEventListener('blur', restoreNav);
-    });
-    nav.addEventListener('pointerleave', restoreNav);
-    window.addEventListener('resize', restoreNav);
-    restoreNav();
-  }
-
   const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
   const themeOptions = [...document.querySelectorAll('input[name="theme-mode"]')];
   const diagrams = [...document.querySelectorAll('.mermaid')].map((element) => {
@@ -67,16 +40,10 @@
     source.querySelectorAll('br').forEach((br) => br.replaceWith('<br/>'));
     return { element, source: source.textContent };
   });
-  let themeMode = 'dark';
+  let themeMode = themeOptions.find(option => option.checked)?.value || 'dark';
   let mermaidLoader;
   let diagramQueue = Promise.resolve();
   let diagramRevision = 0;
-
-  // 禁用存储的浏览器仍可在当前页面切换主题。
-  try {
-    const saved = localStorage.getItem('victor-theme');
-    if (['system', 'light', 'dark'].includes(saved)) themeMode = saved;
-  } catch {}
 
   // 只在含图表的页面加载 Mermaid，失败时保留可读的原始图表内容。
   function loadMermaid() {
@@ -158,7 +125,7 @@
 
   applyTheme();
   if (!diagramRevision) renderDiagrams();
-  let themeTransition;
+  let themeReady;
   themeOptions.forEach((option) => option.addEventListener('change', () => {
     if (!option.checked) return;
     themeMode = option.value;
@@ -171,15 +138,21 @@
     }
     const { left, top, width, height } = option.closest('label').getBoundingClientRect();
     root.style.setProperty('--theme-origin', `${left + width / 2}px ${top + height / 2}px`);
-    root.classList.add('switching-theme');
-    const current = document.startViewTransition(applyTheme);
-    themeTransition = current;
+    // 连续切换时重新捕获旧配色。换色后只给旧快照做动画，让新页面直接接收点击。
+    root.classList.remove('switching-theme');
+    const current = document.startViewTransition(() => {
+      root.classList.add('switching-theme');
+      applyTheme();
+    });
+    // 连续切换可能在首帧前就取消动画，此时无需再等旧快照。
+    const ready = current.ready.then(() => current, () => null);
+    themeReady = ready;
     current.finished.finally(() => {
       // 快速连点会跳过前一次动画，旧动画结束时不能清掉新动画的圆心。
-      if (current !== themeTransition) return;
+      if (ready !== themeReady) return;
       root.classList.remove('switching-theme');
       root.style.removeProperty('--theme-origin');
-      themeTransition = null;
+      themeReady = null;
     });
   }));
   systemTheme.addEventListener('change', () => {
@@ -484,6 +457,8 @@
   // 快捷键也能从看图或目录进入搜索。先退出旧弹窗，再记住正文里的焦点。
   function openSearch(trigger) {
     if (dialog.open) return;
+    // 搜索框应立即完整显示，不必等配色动画展开到屏幕中央。
+    themeReady?.then(transition => transition?.skipTransition());
     document.querySelector('#media-viewer[open], #mobile-toc-dialog[open]')?.close();
     searchTrigger = trigger || document.activeElement;
     dialog.showModal();
@@ -493,8 +468,18 @@
   }
 
   if (dialog && searchInput && results) {
-    document.querySelectorAll('[data-open-search]').forEach((button) => {
-      button.addEventListener('click', () => openSearch(button));
+    document.addEventListener('click', async event => {
+      if (event.defaultPrevented || event.button) return;
+      let target = event.target;
+      // 浏览器抓取旧画面的几毫秒内，点击可能落在 html 上。首帧就绪后只核对原位置是否为搜索入口。
+      if (target === root && themeReady) {
+        const ready = themeReady;
+        const transition = await ready;
+        if (!transition || ready !== themeReady) return;
+        target = document.elementFromPoint(event.clientX, event.clientY);
+      }
+      const trigger = target?.closest?.('[data-open-search]');
+      if (trigger) openSearch(trigger);
     });
     document.querySelectorAll('[data-close-search]').forEach((button) => {
       button.addEventListener('click', () => dialog.close());
@@ -756,7 +741,7 @@
     let openedFrom;
     // 复用页首目录节点；无 dialog 支持或 JS 未加载时仍可展开原生 details。
     tocDialog.append(nav);
-    document.querySelector('.site-nav')?.append(tocTrigger);
+    document.querySelector('.header-actions')?.append(tocTrigger);
     root.classList.add('mobile-toc-ready');
     summary.setAttribute('aria-haspopup', 'dialog');
     summary.setAttribute('aria-controls', tocDialog.id);
